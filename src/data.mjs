@@ -25,15 +25,13 @@ export const tbc = (label) => ({ tbc: label });
 export const agenzia = {
   nome: 'Agenzia Funebre San Maurizio',
   // Marchio: logo del cliente (dal profilo Facebook, vettorializzato in assets/img/logo/) + riga sotto.
-  marchio: { riga1: 'San Maurizio', riga2: 'Agenzia Funebre · Spoleto' },
+  marchio: { riga1: 'San Maurizio', riga2: 'Agenzia Funebre' },
   // Frase di apertura (dai post dell'agenzia).
   motto: 'Un ultimo saluto, secondo i vostri desideri.',
 
-  // Città principale del sito: titolo, SEO, testi.
-  // Fonte dei dati: pagina Facebook "Agenzia Funebre San Maurizio Spoleto" (screenshot del 4 dicembre 2026).
-  // La pagina "San Maurizio" di Marsciano (facebook.com/agenziafunebre1) è diversa: i suoi dati non sono usati.
-  citta: 'Spoleto',
-  provincia: 'PG',
+  // Il sito è di tutta l'agenzia: le città (titolo, SEO, testi) si ricavano dalle sedi qui sotto.
+  // Fonti: pagina Facebook "Agenzia Funebre San Maurizio Spoleto" (screenshot del 4 dicembre 2026)
+  // e primo feedback del cliente (4 dicembre 2026): sedi a Terni, Marsciano, Spoleto e Narni.
 
   // Dominio senza https:// (es. 'sanmauriziofunebre.it'). Serve per canonical, sitemap e anteprime social.
   dominio: tbc('dominio del sito (es. sanmauriziofunebre.it, da registrare a nome del cliente)'),
@@ -70,34 +68,57 @@ export const agenzia = {
 //  Sedi, orari, zone
 // ----------------------------------------------------------------------------
 export const sedi = [
+  // Una scheda per sede, nell'ordine indicato dal cliente. Campi:
+  //   citta     nome della città (titolo della scheda, titolo del sito, testi)
+  //   indirizzo { via, localita (facoltativa), cap, comune, provincia } oppure tbc()
+  //   telefono  null = il numero unico dell'agenzia; oppure un numero fisso della sede ('0744 123456')
+  //   orari     righe degli orari dell'ufficio, es. [{ giorni: 'Lunedì – Venerdì', ore: '9:00 – 12:30 · 15:30 – 19:00' }]
+  //   orariGoogle gli stessi orari per Google (facoltativo), es. ['Mo-Fr 09:00-12:30', 'Mo-Fr 15:30-19:00']
+  //   foto      null oppure { file: 'sede-terni', alt: 'Ingresso della sede in Via …', w, h } (vedi README, Foto)
   {
-    nome: 'Sede di Spoleto',
-    // Indirizzo in parti: serve per il testo, la mappa, "Indicazioni stradali" e i dati per Google.
-    // Esempio: indirizzo: { via: 'Via Esempio 12', cap: '06049', comune: 'Spoleto', provincia: 'PG' },
+    citta: 'Terni',
+    indirizzo: tbc('indirizzo della sede di Terni'),
+    telefono: null,
+    orari: tbc('orari della sede di Terni'),
+    orariGoogle: null,
+    foto: null,
+  },
+  {
+    citta: 'Marsciano',
+    // Da Cylex (pagina "San Maurizio", Marsciano): da confermare, vedi daVerificare.
+    indirizzo: { via: 'Via Giovanni XXIII 26', cap: '06055', comune: 'Marsciano', provincia: 'PG' },
+    telefono: null,
+    orari: tbc('orari della sede di Marsciano'),
+    orariGoogle: null,
+    foto: null,
+  },
+  {
+    citta: 'Spoleto',
     // Facebook: "Corso Flaminio, 132 · San Giacomo di Spoleto · 06049".
     indirizzo: { via: 'Corso Flaminio 132', localita: 'San Giacomo', cap: '06049', comune: 'Spoleto', provincia: 'PG' },
-    // Righe degli orari di apertura dell'ufficio.
-    orari: tbc('orari di apertura (giorni e fasce orarie)'),
-    // Esempio di orari confermati:
-    // orari: [
-    //   { giorni: 'Lunedì – Venerdì', ore: '9:00 – 12:30 · 15:30 – 19:00' },
-    //   { giorni: 'Sabato', ore: '9:00 – 12:30' },
-    // ],
-    // Gli stessi orari nel formato per Google (facoltativo): ['Mo-Fr 09:00-12:30', 'Mo-Fr 15:30-19:00', 'Sa 09:00-12:30']
+    telefono: null,
+    orari: tbc('orari della sede di Spoleto'),
     orariGoogle: null,
-    foto: null, // es. { file: 'sede-esterno', alt: 'Ingresso della sede in Via …' } (vedi README, Foto)
+    foto: null,
   },
-  // Per una seconda sede copiate il blocco sopra.
+  {
+    citta: 'Narni',
+    indirizzo: tbc('indirizzo della sede di Narni'),
+    telefono: null,
+    orari: tbc('orari della sede di Narni'),
+    orariGoogle: null,
+    foto: null,
+  },
 ];
 
 // Casa funeraria o sala del commiato.
 //   null  = non c'è (il testo dei servizi parla di camera ardente a casa o in struttura)
 //   { nome, indirizzo, descrizione } = c'è
-export const casaFuneraria = tbc('sala del commiato in sede: c’è già? (nelle foto Facebook si vede una sala) nome e orari di apertura');
+export const casaFuneraria = tbc('sala del commiato: in quale sede c’è? (nelle foto Facebook si vede una sala) nome e orari di apertura');
 
-// Comuni e zone in cui lavora l'agenzia, es. ['Spoleto', 'Campello sul Clitunno', 'Castel Ritaldi', ...]
-// Dagli hashtag dei post: #Spoleto #CastelRitaldi #campellosulClitunno #foligno (da confermare, vedi daVerificare).
-export const zone = ['Spoleto', 'Campello sul Clitunno', 'Castel Ritaldi', 'Foligno'];
+// Comuni e zone in cui lavora l'agenzia, oltre alle città delle sedi.
+// Le città delle sedi + gli hashtag dei post (#CastelRitaldi #campellosulClitunno #foligno): da confermare, vedi daVerificare.
+export const zone = ['Terni', 'Narni', 'Marsciano', 'Spoleto', 'Campello sul Clitunno', 'Castel Ritaldi', 'Foligno'];
 
 // ----------------------------------------------------------------------------
 //  Chi siamo
@@ -105,9 +126,9 @@ export const zone = ['Spoleto', 'Campello sul Clitunno', 'Castel Ritaldi', 'Foli
 export const chiSiamo = {
   // Storia breve: 2-3 frasi con anno di apertura e titolari.
   storia: [
-    'Abbiamo aperto la sede di Spoleto nel novembre 2026, in Corso Flaminio 132, a San Giacomo.',
-    'Potete venire da noi in sede oppure, a qualsiasi ora, veniamo noi da voi, a casa o in ospedale.',
-    tbc('chi guida l’agenzia ed esperienza nel settore (es. anni di lavoro, altre sedi: i post parlano di “agenzie funebri riunite”)'),
+    'Siamo un’unica agenzia con quattro sedi: Terni, Marsciano, Spoleto e Narni. Il numero da chiamare è uno solo, a qualsiasi ora.',
+    'Potete venire da noi nella sede più vicina oppure veniamo noi da voi, a casa o in ospedale. L’ultima sede che abbiamo aperto è quella di Spoleto, nel novembre 2026.',
+    tbc('chi guida l’agenzia, da quanti anni lavora nel settore e da quando ci sono le sedi di Terni, Marsciano e Narni'),
   ],
   // Come lavorano: testi scritti da dime, da rivedere con il cliente nel giro di modifiche.
   modo: [
@@ -153,18 +174,6 @@ export const servizi = {
     importo: '2.500 €',
     nota: 'Chiamateci: vi spieghiamo cosa comprende e cosa si può aggiungere, secondo i vostri desideri.',
   },
-  // Riquadro in evidenza per la cremazione degli animali (post del 7 novembre). null = non compare.
-  animali: {
-    titolo: 'Cremazione degli animali da compagnia',
-    testo: 'Anche l’addio a un animale di casa merita rispetto. Ce ne occupiamo noi, con la stessa cura.',
-    punti: [
-      'Cremazione individuale',
-      'Urne artigianali',
-      'Recupero dell’animale a casa o dalla clinica veterinaria',
-    ],
-    disponibilita: 'Operativi 24 ore su 24',
-    whatsapp: 'Buongiorno, vorrei informazioni sulla cremazione del mio animale.',
-  },
   gruppi: [
     {
       titolo: 'Organizzazione',
@@ -188,11 +197,6 @@ export const servizi = {
           titolo: 'Riti religiosi, laici e di altre confessioni',
           testo: 'Funzioni in chiesa, cerimonie civili e riti di altre confessioni, curati con la stessa attenzione.',
           attivo: true, // "servizi funebri laici o di altre confessioni religiose, con cerimonie civili"
-        },
-        {
-          titolo: 'Previdenza funeraria',
-          testo: 'Per chi vuole lasciare indicate in vita le proprie volontà. Ne parliamo con calma, su appuntamento.',
-          attivo: true, // post del 24 ottobre
         },
       ],
     },
@@ -241,13 +245,8 @@ export const servizi = {
           attivo: true, // "Lapidi - marmi - scritte"
         },
         {
-          titolo: 'Gioielli ricordo',
-          testo: 'Ciondoli e bracciali che custodiscono una piccola parte delle ceneri, da portare con sé.',
-          attivo: true, // foto di ciondoli e bracciali cinerari sulla pagina
-        },
-        {
           titolo: 'Manifesti e ringraziamenti',
-          testo: 'Prepariamo i manifesti funebri e i biglietti di ringraziamento.',
+          testo: 'Prepariamo i manifesti funebri e i biglietti di ringraziamento. Con il consenso della famiglia pubblichiamo il necrologio anche su questo sito.',
           attivo: tbc('servizio: manifesti, necrologi e ringraziamenti'),
         },
       ],
@@ -255,11 +254,53 @@ export const servizi = {
   ],
 };
 
+// ----------------------------------------------------------------------------
+//  Servizi per gli animali da compagnia (sezione "Servizi pet")
+//  Dal post del 7 novembre e dal primo feedback del cliente (gioielli ricordo solo per animali,
+//  cancellazione dall'anagrafe con il microchip, diamantificazione delle ceneri).
+// ----------------------------------------------------------------------------
+export const pet = {
+  // Diventa true quando l'agenzia ha riletto i testi.
+  verificato: false,
+  titolo: 'Servizi per gli animali da compagnia',
+  testo: 'Anche l’addio a un animale di casa merita rispetto. Ce ne occupiamo noi, con la stessa cura che mettiamo in ogni servizio.',
+  disponibilita: 'Operativi 24 ore su 24', // Facebook, post del 7 novembre
+  voci: [
+    { titolo: 'Recupero a casa o dalla clinica', testo: 'Veniamo a prendere il vostro animale dove si trova, a casa o dal veterinario, a qualsiasi ora.', attivo: true },
+    { titolo: 'Cremazione individuale', testo: 'Il vostro animale viene cremato da solo: le ceneri che vi riconsegniamo sono soltanto le sue.', attivo: true },
+    { titolo: 'Urne artigianali', testo: 'Urne fatte a mano, in materiali e forme diverse, da scegliere con calma insieme a noi.', attivo: true },
+    { titolo: 'Gioielli ricordo', testo: 'Ciondoli e bracciali che custodiscono una piccola parte delle ceneri, da portare sempre con voi.', attivo: true },
+    { titolo: 'Diamantificazione delle ceneri', testo: 'Da una parte delle ceneri si ricava un diamante, da custodire così com’è o da montare su un gioiello.', attivo: true },
+    { titolo: 'Cancellazione dall’anagrafe con il microchip', testo: 'Comunichiamo noi il decesso all’anagrafe degli animali d’affezione, con il numero del microchip.', attivo: true },
+  ],
+  whatsapp: 'Buongiorno, vorrei informazioni sui servizi per il mio animale.',
+};
+
+// ----------------------------------------------------------------------------
+//  Previdenza funeraria (sezione propria, dal post del 24 ottobre)
+// ----------------------------------------------------------------------------
+export const previdenza = {
+  verificato: false,
+  titolo: 'Previdenza funeraria',
+  intro: 'Le vostre volontà meritano ascolto e attenzione. Potete indicarle in vita, con calma, e togliere ai vostri cari il peso di decidere al posto vostro.',
+  punti: [
+    { titolo: 'Ne parliamo su appuntamento', testo: 'In una delle nostre sedi o a casa vostra, con discrezione e senza fretta.' },
+    { titolo: 'Raccogliamo le vostre indicazioni', testo: 'Rito religioso o civile, sepoltura o cremazione, musiche, letture e abiti: decidete voi cosa lasciare scritto.' },
+    { titolo: 'Restano a disposizione della famiglia', testo: 'Quando sarà il momento, seguiremo quello che avete indicato.' },
+  ],
+  // Come funziona il pagamento: da chiedere all'agenzia, non si scrive nulla senza conferma.
+  pagamento: tbc('previdenza: si può anche pagare in anticipo o a rate? con quali garanzie (es. polizza o somma vincolata)?'),
+  whatsapp: 'Buongiorno, vorrei fissare un appuntamento per la previdenza funeraria.',
+};
+
 // Dati presi dai post ma da far confermare all'agenzia: compaiono già sul sito,
 // finiscono in DA-COMPLETARE.md e bloccano "node build.mjs --definitivo" finché la lista non è vuota.
 export const daVerificare = [
   'WhatsApp: il sito usa il cellulare 333 587 6113. Confermare che sia attivo su WhatsApp.',
-  'Zone servite: Spoleto, Campello sul Clitunno, Castel Ritaldi e Foligno (dagli hashtag dei post). Confermare o correggere.',
+  'Sedi: indirizzo di Marsciano preso da Cylex (Via Giovanni XXIII 26, 06055 Marsciano). Confermare, e dire se le sedi hanno un numero fisso proprio o se si usa per tutte il 333 587 6113.',
+  'Zone servite: le città delle sedi più Campello sul Clitunno, Castel Ritaldi e Foligno (dagli hashtag dei post). Confermare o correggere.',
+  'Diamantificazione delle ceneri: il sito la indica tra i servizi per gli animali. Confermare, e dire se la offrite anche per le persone.',
+  'Cancellazione dall’anagrafe degli animali con il microchip: confermare che la fate voi per conto della famiglia (e per quali animali).',
   'Prezzo "a partire da 2.500 €": confermare che è ancora valido, che è IVA inclusa e cosa comprende il servizio completo.',
   'Foto del carro a San Brizio: serve il consenso scritto delle due persone ritratte e, se possibile, la foto originale (quella usata viene da Facebook, 526 px).',
   'Indirizzo: i post scrivono "Corso Flaminio, 132" e una volta "Corso Flaminio, 132 156". Confermare il numero civico.',
@@ -353,7 +394,7 @@ export const foto = {
     w: 526,
     h: 658,
     alt: 'Il carro funebre color bronzo dell’agenzia, con il logo San Maurizio sulla portiera, davanti alla chiesa di San Brizio',
-    didascalia: 'Il nostro carro funebre a San Brizio, Spoleto.',
+    didascalia: 'Il nostro carro funebre davanti alla chiesa di San Brizio.',
   },
   // Foto del territorio nella sezione "Chi siamo". File: assets/img/<file>-<larghezza>.webp
   // Licenza e autore in assets/img/LICENZE.md; il credito compare nel piè di pagina.
@@ -374,11 +415,11 @@ export const foto = {
 };
 
 // ----------------------------------------------------------------------------
-//  Moduli facoltativi del preventivo (non attivati)
+//  Moduli facoltativi del preventivo
 // ----------------------------------------------------------------------------
 export const moduli = {
-  // Avvisi e necrologi: vedi README, "Moduli facoltativi". Da costruire solo se attivato.
-  necrologi: false,
+  // Avvisi e necrologi: vedi README, "Necrologi".
+  necrologi: true, // richiesto dal cliente nel primo feedback (4 dicembre 2026); i necrologi stanno in src/necrologi.mjs
   // Versione con foto professionali: si attiva compilando "foto" qui sopra e le foto di sedi e persone.
   fotoProfessionali: false,
 };

@@ -22,10 +22,12 @@ Tutto è in `src/data.mjs`, commentato riga per riga.
 - **Reperibilità 24 ore**: `reperibilita24h: true` mostra "Reperibili 24 ore su 24"; `false` la nasconde.
 - **Servizi**: ogni voce ha `attivo: true` (compare) o `false` (non compare). Dopo che l'agenzia ha riletto i testi: `servizi.verificato = true`.
 - **Guida "Cosa fare"**: testo in `guida`; dopo la verifica dell'agenzia `guida.verificato = true`.
-- **Orari**: righe `{ giorni, ore }` in `sedi[0].orari` (c'è un esempio commentato). Per Google, facoltativo, `orariGoogle`.
+- **Sedi**: una scheda per sede in `sedi` (oggi Terni, Marsciano, Spoleto, Narni): `citta`, `indirizzo`, `telefono` (`null` = numero unico), `orari` (righe `{ giorni, ore }`), `orariGoogle` facoltativo. Le città delle sedi formano titolo, SEO e testi ("Onoranze funebri a Terni, Marsciano, Spoleto e Narni").
+- **Servizi pet**: `pet.voci` (cremazione individuale, urne, gioielli ricordo, diamantificazione, anagrafe con microchip…); dopo la verifica `pet.verificato = true`.
+- **Previdenza funeraria**: testi in `previdenza`; `previdenza.pagamento` resta da confermare finché l'agenzia non spiega come funziona.
+- **Necrologi**: in `src/necrologi.mjs` (vedi "Necrologi" qui sotto).
 - **Casa funeraria**: `null` se non c'è, altrimenti `{ nome, indirizzo, descrizione }`. Cambia anche il testo del servizio "Camera ardente".
 - **Persone**: `chiSiamo.persone`, aggiungete o togliete righe. Foto solo vere e con consenso scritto.
-- **Città**: `agenzia.citta` cambia titolo, SEO e testi (oggi Spoleto, vedi DA-COMPLETARE.md punto 1).
 
 ## Rigenerare
 
@@ -78,9 +80,10 @@ La funzione è `api/contatto.js`. Senza le variabili risponde 503 e il sito most
 ## Struttura
 
 - `src/data.mjs`: contenuti e dati (l'unico file da toccare di solito)
+- `src/necrologi.mjs`: necrologi pubblicati (pagina `/necrologi/` e una pagina per necrologio)
 - `build.mjs`: template, SEO (title, description, Open Graph, JSON-LD `LocalBusiness` con i soli dati confermati), sitemap, robots, DA-COMPLETARE.md
 - `assets/css/site.css`: sistema di design (avorio, pietra, salvia; Cormorant Garamond + Source Sans 3; testo base 18px; pulsanti ≥ 52px)
-- `assets/js/site.js`: menu, mappa al clic, modulo → WhatsApp / email / Resend
+- `assets/js/site.js`: menu, mappa delle sedi ("Vedi sulla mappa" cambia la sede mostrata), modulo → WhatsApp / email / Resend
 - `assets/fonts/`: caratteri self-hosted (OFL)
 - `assets/img/`: foto ottimizzate in WebP, licenze in `assets/img/LICENZE.md`
 - `public/`: favicon, icone, `og.jpg` (anteprima social). Si rigenerano con `npm run immagini` (serve Playwright)
@@ -95,7 +98,8 @@ piè di pagina, la licenza è registrata in `assets/img/LICENZE.md`. Nessuna fot
 Spazi già previsti per le foto del cliente:
 
 - `foto.apertura`: foto larga sotto l'apertura
-- `sedi[].foto`: foto della sede accanto alla mappa
+- `sedi[].foto`: foto della sede nella sua scheda
+- `foto` dei necrologi: in `assets/img/necrologi/`, quadrate, solo con il consenso della famiglia
 - `chiSiamo.persone[].foto`: ritratti dello staff (con consenso scritto)
 
 Formato: `{ file: 'sede-esterno', alt: 'Ingresso della sede con l’insegna', w: 1600, h: 1200, larghezze: [800, 1600] }`,
@@ -106,13 +110,18 @@ la licenza in `assets/img/LICENZE.md`. Per una foto con autore esterno aggiunger
 ## Pagina Facebook
 
 I dati del sito vengono dalla pagina Facebook dell'agenzia (link in `agenzia.facebook`), letti dagli screenshot inviati
-da dime: telefono 333 587 6113, sede in Corso Flaminio 132 a San Giacomo di Spoleto, reperibilità 24 ore su 24, servizi
+da dime: telefono 333 587 6113, sede di Spoleto in Corso Flaminio 132 a San Giacomo, reperibilità 24 ore su 24, servizi
 elencati nei post, zone (dagli hashtag), apertura a novembre 2026, logo. I dati dedotti ma non scritti in chiaro
 (WhatsApp sullo stesso numero, zone, numero civico) sono in `daVerificare` in `src/data.mjs` e in `DA-COMPLETARE.md`.
 Su richiesta di dime il sito mostra il prezzo dei post ("Servizio funebre completo a partire da 2.500 €", in `servizi.prezzo`),
-la foto del carro funebre a San Brizio (`foto.carro`) e un riquadro in evidenza per la cremazione degli animali
-(`servizi.animali`, ancora `#animali`, collegato dall'apertura). Le altre foto dei post sono screenshot a bassa risoluzione:
+e la foto del carro funebre a San Brizio (`foto.carro`). Le altre foto dei post sono screenshot a bassa risoluzione:
 servono gli originali.
+
+Primo feedback del cliente (4 dicembre 2026), applicato: sito di tutta l'agenzia con le sedi di Terni, Marsciano, Spoleto
+e Narni; menu Servizi funebri · Servizi pet · Previdenza funeraria · Necrologi · Chi siamo · Sedi · Contatti; servizi
+funebri solo per le persone; gioielli ricordo solo per gli animali; diamantificazione delle ceneri e cancellazione
+dall'anagrafe con il microchip tra i servizi pet. L'indirizzo di Marsciano viene da Cylex ed è in `daVerificare`;
+Terni e Narni sono segnaposto finché il cliente non manda gli indirizzi.
 
 ## Logo e colori
 
@@ -122,14 +131,24 @@ Il logo del cliente (scritta "San Maurizio" e ramo d'olivo, oro su nero nella fo
 bronzo `#6E5120` per pulsanti e link (6,7:1 sul fondo, bianco sopra 7,3:1). I segnaposto [DA CONFERMARE] sono azzurri,
 per non confondersi con l'oro. Favicon e `public/og.jpg` si rigenerano con `node scripts/genera-icone.mjs`.
 
-## Moduli facoltativi (non attivati)
+## Necrologi
 
-**Avvisi e necrologi.** Da costruire solo se il cliente lo attiva. Progetto già previsto:
+Modulo facoltativo del preventivo, attivato su richiesta del cliente (`moduli.necrologi = true`).
 
-- dati in `src/necrologi.json`: `{ id, nome, eta, foto, dataEsequie, luogoEsequie, testo, consensoFamiglia: true, scadenza: 'AAAA-MM-GG', noindex: false }`
-- `build.mjs` aggiunge una funzione `secAvvisi` all'elenco `SEZIONI` (sezione in pagina) e genera le schede in `dist/avvisi/<id>/`
-- ordine dal più recente; un avviso dopo la `scadenza` non viene più generato (rebuild quotidiano con un Deploy Hook di Vercel); pubblicazione solo con `consensoFamiglia: true`; nessun commento né condivisione automatica; `noindex` sulla singola scheda se la famiglia lo chiede
-- `moduli.necrologi = true` in `src/data.mjs` oggi blocca la build con un messaggio, finché il modulo non è costruito
+- Si scrivono in `src/necrologi.mjs`, uno per blocco (c'è un esempio commentato con tutti i campi):
+  `slug`, `nome`, `anni`, `morte`, `sede`, `foto`, `annuncio`, `famiglia`, `appuntamenti` (camera ardente, funerale,
+  sepoltura… con data, ora e luogo), `consenso`, `visibileFinoAl`, `noindex`.
+- Un necrologio compare solo con `consenso: true`. Dopo `visibileFinoAl` non viene più generato alla pubblicazione
+  successiva: per toglierli puntuali serve una ripubblicazione periodica (es. un Deploy Hook di Vercel chiamato ogni notte).
+- Escono: i 6 più recenti nella sezione "Necrologi" della pagina iniziale, tutti in `/necrologi/`, ognuno in
+  `/necrologi/<slug>/` con gli appuntamenti, le indicazioni stradali e "Condividi su WhatsApp". Le pagine vanno nella
+  sitemap, tranne quelle con `noindex: true`.
+- Finché non c'è un necrologio vero, in anteprima compare un necrologio **d'esempio** con i campi segnaposto
+  (`esempioInAnteprima` in `src/necrologi.mjs`). Non compare mai con `node build.mjs --definitivo`.
+- Oggi si pubblicano modificando il file (dime, su richiesta dell'agenzia). Se l'agenzia vuole pubblicarli da sola
+  serve un piccolo pannello di gestione: da preventivare a parte.
+
+## Moduli facoltativi
 
 **Versione con foto professionali.** Si attiva riempiendo gli spazi foto descritti sopra.
 

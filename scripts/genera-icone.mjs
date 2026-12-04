@@ -4,7 +4,9 @@ import { writeFileSync, readFileSync, mkdirSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createRequire } from 'node:module';
-import { agenzia } from '../src/data.mjs';
+import { agenzia, sedi } from '../src/data.mjs';
+const citta = sedi.map((x) => x.citta);
+const CITTA_TXT = citta.length < 2 ? citta.join('') : `${citta.slice(0, -1).join(', ')} e ${citta.at(-1)}`;
 
 // Playwright installato globalmente (require funziona da qualsiasi cartella) o nel progetto.
 const { chromium } = createRequire(import.meta.url)('playwright');
@@ -31,7 +33,7 @@ html,body{margin:0}body{width:1200px;height:630px;background:#F7F4EE;color:#2321
 .l{font-family:C;font-weight:500;font-size:46px;margin-top:40px;padding-top:34px;border-top:2px solid #DDD6CA;width:820px}
 .t{font-size:32px;font-weight:650;color:#6E5120;margin-top:22px}
 .b{position:absolute;left:0;right:0;bottom:0;height:16px;background:#B8892E}
-</style></head><body><div class="logo">${logo}</div><div class="p">Agenzia Funebre · Onoranze funebri a ${agenzia.citta}</div><div class="l">${agenzia.motto || ''}</div>${typeof agenzia.telefono === 'string' ? `<div class="t">${agenzia.telefono}${agenzia.reperibilita24h === true ? ' · reperibili 24 ore su 24' : ''}</div>` : ''}<div class="b"></div></body></html>`;
+</style></head><body><div class="logo">${logo}</div><div class="p">Onoranze funebri a ${CITTA_TXT}</div><div class="l">${agenzia.motto || ''}</div>${typeof agenzia.telefono === 'string' ? `<div class="t">${agenzia.telefono}${agenzia.reperibilita24h === true ? ' · reperibili 24 ore su 24' : ''}</div>` : ''}<div class="b"></div></body></html>`;
 
 const browser = await chromium.launch();
 const page = await browser.newPage({ deviceScaleFactor: 1 });

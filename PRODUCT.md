@@ -17,12 +17,13 @@ e cosa fa l'agenzia. Pubblico secondario: chi organizza in anticipo o cerca info
 
 ## Product Purpose
 
-Landing page di una sola pagina per l'Agenzia Funebre San Maurizio di Spoleto (pagina Facebook:
+Sito di una pagina (più le pagine dei necrologi) per l'Agenzia Funebre San Maurizio, con sedi a Terni, Marsciano,
+Spoleto e Narni (pagina Facebook:
 facebook.com/p/Agenzia-Funebre-San-Maurizio-Spoleto-61595429399300). Successo = una telefonata o un messaggio WhatsApp.
 
 ## Positioning
 
-A Spoleto quasi tutte le agenzie offrono casa funeraria, reperibilità 24h e cremazione. Qui ci si distingue per un sito
+Nella zona quasi tutte le agenzie offrono casa funeraria, reperibilità 24h e cremazione. Qui ci si distingue per un sito
 veloce e chiarissimo dal telefono, una guida "Cosa fare in caso di decesso" scritta per chi lo affronta per la prima volta,
 e persone vere al posto delle foto stock.
 
@@ -37,8 +38,10 @@ confessioni sullo stesso piano. Contratto: pacchetto Start di dime (1 pagina fin
 - Nessun cookie e nessuna richiesta esterna al caricamento; mappa solo al clic.
 - Pulsanti Chiama e WhatsApp; Chiama fisso in basso sul telefono.
 - Modulo "Richiesta di informazioni" che apre WhatsApp o email (Resend facoltativo). Nessun invio simulato.
-- Moduli facoltativi non attivati: Avvisi e necrologi, foto professionali.
-- Confermati dalla pagina Facebook: telefono 333 587 6113, sede in Corso Flaminio 132 (San Giacomo di Spoleto),
+- Moduli facoltativi: Necrologi attivato; foto professionali non attivato.
+- Sezioni (dal primo feedback del cliente): Servizi funebri, Cosa fare, Servizi pet, Previdenza funeraria, Necrologi,
+  Chi siamo, Sedi, Contatti. Modulo Necrologi attivato.
+- Confermati dalla pagina Facebook: telefono 333 587 6113, sede di Spoleto in Corso Flaminio 132 (San Giacomo),
   reperibilità 24 ore su 24, servizi principali, apertura a novembre 2026, logo.
 - Non confermati (da non inventare): email, orari d'ufficio, dati legali, persone, sala del commiato, dominio;
   da verificare: WhatsApp sullo stesso numero, zone servite, numero civico.

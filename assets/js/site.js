@@ -77,6 +77,29 @@
     });
   });
 
+  /* ---------------------------------------------------------- mappa delle sedi: "Vedi sulla mappa" cambia la sede mostrata */
+  const mapBox = $('[data-map-box]');
+  const mapBtns = $$('[data-map-to]');
+  if (mapBox && mapBtns.length) {
+    const label = $('[data-map-label]');
+    mapBtns.forEach((b) => b.addEventListener('click', () => {
+      mapBtns.forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+      if (label) label.textContent = `sede di ${b.dataset.mapName}`;
+      const frame = $('iframe', mapBox);
+      if (frame) {
+        frame.src = b.dataset.mapTo;
+        frame.title = b.dataset.mapTitle;
+      } else {
+        mapBox.dataset.map = b.dataset.mapTo;
+        mapBox.dataset.mapTitle = b.dataset.mapTitle;
+      }
+      const r = mapBox.getBoundingClientRect();
+      if (r.top < 0 || r.bottom > window.innerHeight) {
+        mapBox.scrollIntoView({ behavior: smooth.matches ? 'smooth' : 'auto', block: 'center' });
+      }
+    }));
+  }
+
   /* ---------------------------------------------------------- richiesta di informazioni */
   const form = $('[data-form]');
   if (!form) return;

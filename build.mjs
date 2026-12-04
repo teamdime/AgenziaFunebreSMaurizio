@@ -8,8 +8,9 @@ import { mkdirSync, writeFileSync, cpSync, rmSync, existsSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import * as data from './src/data.mjs';
+import * as datiNecrologi from './src/necrologi.mjs';
 
-const { agenzia, sedi, casaFuneraria, zone, chiSiamo, servizi, guida, modulo, foto, moduli, pagine } = data;
+const { agenzia, sedi, casaFuneraria, zone, chiSiamo, servizi, pet, previdenza, guida, modulo, foto, moduli, pagine } = data;
 const daVerificare = data.daVerificare || [];
 const MAPPA_SUBITO = (data.mappa && data.mappa.caricamento) !== 'al-clic';
 
@@ -35,6 +36,8 @@ const GRUPPI = {
   zone: 'Sede, orari e zone',
   chiSiamo: 'Chi siamo e persone',
   servizi: 'Servizi realmente offerti (spuntare)',
+  pet: 'Servizi per gli animali',
+  previdenza: 'Previdenza funeraria',
 };
 const pending = [];
 function walk(v, path) {
@@ -44,10 +47,12 @@ function walk(v, path) {
   } else if (Array.isArray(v)) v.forEach((x, i) => walk(x, [...path, String(i)]));
   else if (v && typeof v === 'object') for (const [k, x] of Object.entries(v)) walk(x, [...path, k]);
 }
-for (const [k, v] of Object.entries({ agenzia, sedi, casaFuneraria, zone, chiSiamo, servizi })) walk(v, [k]);
+for (const [k, v] of Object.entries({ agenzia, sedi, casaFuneraria, zone, chiSiamo, servizi, pet, previdenza })) walk(v, [k]);
 const verifiche = [];
 if (!guida.verificato) verifiche.push('Guida "Cosa fare in caso di decesso": testo da verificare con l’agenzia (regole e prassi locali). Poi in src/data.mjs: guida.verificato = true');
-if (!servizi.verificato) verifiche.push('Testi dei servizi da verificare con l’agenzia. Poi in src/data.mjs: servizi.verificato = true');
+if (!servizi.verificato) verifiche.push('Testi dei servizi funebri da verificare con l’agenzia. Poi in src/data.mjs: servizi.verificato = true');
+if (pet && !pet.verificato) verifiche.push('Testi dei servizi per gli animali da verificare con l’agenzia. Poi in src/data.mjs: pet.verificato = true');
+if (previdenza && !previdenza.verificato) verifiche.push('Testo della previdenza funeraria da verificare con l’agenzia. Poi in src/data.mjs: previdenza.verificato = true');
 for (const v of daVerificare) verifiche.push(`${v} Poi togliere la riga da daVerificare in src/data.mjs.`);
 
 // ------------------------------------------------------------------ indirizzi del sito
@@ -74,6 +79,18 @@ const addrQuery = (a) => (typeof a === 'string' ? a : `${a.via}, ${a.localita ? 
 const mapsDir = (a) => `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${agenzia.nome}, ${addrQuery(a)}`)}`;
 const mapsEmbed = (a) => `https://www.google.com/maps?q=${encodeURIComponent(addrQuery(a))}&z=16&hl=it&output=embed`;
 const reperibile = agenzia.reperibilita24h;
+const telSede = (s) => (has(s.telefono) ? `tel:${intl(s.telefono)}` : tel);
+
+// Città delle sedi: "Terni, Marsciano, Spoleto e Narni"
+const listaIt = (xs) => (xs.length < 2 ? xs.join('') : `${xs.slice(0, -1).join(', ')} e ${xs.at(-1)}`);
+const CITTA = sedi.map((s) => s.citta);
+const CITTA_TXT = listaIt(CITTA);
+const sedeId = (s) => 'sede-' + s.citta.toLowerCase().normalize('NFD').replace(/[^a-z]+/g, '-');
+
+// Date in italiano ('2026-12-05' → '5 dicembre 2026' / 'sabato 5 dicembre 2026')
+const OGGI = new Date().toISOString().slice(0, 10);
+const dataIt = (iso, giorno = false) =>
+  new Intl.DateTimeFormat('it-IT', { timeZone: 'UTC', day: 'numeric', month: 'long', year: 'numeric', ...(giorno ? { weekday: 'long' } : {}) }).format(new Date(iso + 'T12:00:00Z'));
 
 // ------------------------------------------------------------------ icone (tracciati Lucide, licenza ISC; WhatsApp: Simple Icons, CC0)
 const ICONS = {
@@ -87,6 +104,8 @@ const ICONS = {
   fb: '<path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/>',
   paw: '<circle cx="11" cy="4" r="2"/><circle cx="18" cy="8" r="2"/><circle cx="20" cy="16" r="2"/><path d="M9 10a5 5 0 0 1 5 5v3.5a3.5 3.5 0 0 1-6.84 1.045Q6.52 17.48 4.46 16.84A3.5 3.5 0 0 1 5.5 10Z"/>',
   check: '<path d="M20 6 9 17l-5-5"/>',
+  share: '<circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.59 13.51 6.83 3.98"/><path d="m15.41 6.51-6.82 3.98"/>',
+  back: '<path d="m12 19-7-7 7-7"/><path d="M19 12H5"/>',
   map: '<path d="M14.106 5.553a2 2 0 0 0 1.788 0l3.659-1.83A1 1 0 0 1 21 4.619v12.764a1 1 0 0 1-.553.894l-4.553 2.277a2 2 0 0 1-1.788 0l-4.212-2.106a2 2 0 0 0-1.788 0l-3.659 1.83A1 1 0 0 1 3 19.381V6.618a1 1 0 0 1 .553-.894l4.553-2.277a2 2 0 0 1 1.788 0z"/><path d="M15 5.764v15"/><path d="M9 3.236v15"/>',
 };
 const WA_PATH = 'M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 0 1-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 0 1-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 0 1 2.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0 0 12.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 0 0 5.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 0 0-3.48-8.413Z';
@@ -114,16 +133,19 @@ const logoFull = () => `<img class="foot-logo" src="/assets/img/logo/san-maurizi
 const availLine = () =>
   reperibile === true ? 'Reperibili 24 ore su 24' : isTbc(reperibile) ? T(reperibile) : '';
 
+// Menu richiesto dal cliente (primo feedback): stesso ordine delle sezioni nella pagina.
 const NAV = [
+  ['#servizi-funebri', 'Servizi funebri'],
+  ['#servizi-pet', 'Servizi pet'],
+  ['#previdenza', 'Previdenza funeraria'],
+  ['#necrologi', 'Necrologi'],
   ['#chi-siamo', 'Chi siamo'],
-  ['#servizi', 'Servizi'],
-  ['#cosa-fare', 'Cosa fare'],
-  ['#dove-siamo', 'Dove siamo'],
+  ['#sedi', 'Sedi'],
   ['#contatti', 'Contatti'],
 ];
 
 function header(home) {
-  const href = (h) => (home ? h : '/' + h);
+  const href = (h) => (home ? h : h === '#necrologi' ? '/necrologi/' : '/' + h);
   const links = NAV.map(([h, l]) => `<li><a href="${href(h)}">${l}</a></li>`).join('');
   const callLabel = has(agenzia.telefono) ? `<span class="hide-sm">Chiama</span><span class="tnum">${esc(agenzia.telefono)}</span>` : 'Chiama';
   return `
@@ -131,14 +153,15 @@ function header(home) {
 <header class="site-header" data-header>
   <div class="wrap header-in">
     <a class="brand" href="/">${wordmark()}</a>
-    <nav class="nav" id="menu" aria-label="Sezioni della pagina" data-menu>
-      <ul>${links}</ul>
-    </nav>
+    ${availLine() ? `<p class="header-avail"><span class="dot" aria-hidden="true"></span>${availLine()}</p>` : ''}
     <a class="btn btn-primary btn-sm header-call" href="${tel}">${icon('phone')}${callLabel}</a>
     <button class="menu-btn" type="button" aria-expanded="false" aria-controls="menu" data-menu-btn>
       ${icon('menu', 'i i-open')}${icon('close', 'i i-close')}<span>Menu</span>
     </button>
   </div>
+  <nav class="nav" id="menu" aria-label="${home ? 'Sezioni della pagina' : 'Menu'}" data-menu>
+    <ul class="wrap">${links}</ul>
+  </nav>
 </header>`;
 }
 
@@ -158,14 +181,13 @@ function footer() {
     L.rea ? `REA ${esc(L.rea)}` : '',
     L.capitale ? `Capitale sociale ${esc(L.capitale)}` : '',
   ].filter(Boolean);
-  const sede = sedi[0];
   return `
 <footer class="site-footer">
   <div class="wrap">
     <div class="foot-grid">
       <div class="foot-brand">
         ${logoFull()}
-        <p class="foot-tag">Onoranze funebri a ${esc(agenzia.citta)}</p>
+        <p class="foot-tag">Onoranze funebri a ${esc(CITTA_TXT)}</p>
       </div>
       <div>
         <p class="foot-h">Telefono</p>
@@ -173,8 +195,8 @@ function footer() {
         ${availLine() ? `<p class="foot-muted">${availLine()}</p>` : ''}
       </div>
       <div>
-        <p class="foot-h">Sede</p>
-        <p>${fmtAddr(sede.indirizzo)}</p>
+        <p class="foot-h">Sedi</p>
+        <ul class="foot-sedi" role="list">${sedi.map((s) => `<li><strong>${esc(s.citta)}</strong> ${has(s.indirizzo) ? fmtAddr(s.indirizzo) : T(s.indirizzo)}</li>`).join('')}</ul>
       </div>
     </div>
     <div class="foot-legal">
@@ -214,7 +236,7 @@ ${canonical}
 <meta property="og:image" content="${abs('/og.jpg')}">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="${esc(agenzia.nome)}, onoranze funebri a ${esc(agenzia.citta)}">
+<meta property="og:image:alt" content="${esc(agenzia.nome)}, onoranze funebri a ${esc(CITTA_TXT)}">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preload" href="/assets/fonts/source-sans-3-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/assets/fonts/cormorant-garamond-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
@@ -226,12 +248,12 @@ ${jsonld}
 
 // ------------------------------------------------------------------ dati strutturati (solo valori confermati)
 function jsonLd() {
-  const sede = sedi[0];
+  const indirizzo = (a) => ({ '@type': 'PostalAddress', streetAddress: a.via, postalCode: a.cap, addressLocality: a.comune, addressRegion: a.provincia, addressCountry: 'IT' });
   const o = {
     '@context': 'https://schema.org',
     '@type': 'LocalBusiness',
     name: agenzia.nome,
-    description: `Onoranze funebri a ${agenzia.citta}: organizzazione del funerale, pratiche, cremazione, riti religiosi e civili.`,
+    description: `Onoranze funebri a ${CITTA_TXT}: organizzazione del funerale, pratiche, cremazione, previdenza funeraria e servizi per gli animali da compagnia.`,
   };
   if (BASE) { o.url = BASE + '/'; o.image = abs('/og.jpg'); }
   if (has(agenzia.telefono)) o.telephone = intl(agenzia.telefono);
@@ -240,35 +262,42 @@ function jsonLd() {
   if (servizi.prezzo) o.priceRange = `da ${servizi.prezzo.importo}`;
   if (has(agenzia.legale.ragioneSociale)) o.legalName = agenzia.legale.ragioneSociale;
   if (has(agenzia.legale.piva)) o.vatID = 'IT' + digits(agenzia.legale.piva).replace(/^\+?(IT)?/i, '');
-  if (has(sede.indirizzo) && typeof sede.indirizzo === 'object') {
-    o.address = { '@type': 'PostalAddress', streetAddress: sede.indirizzo.via, postalCode: sede.indirizzo.cap, addressLocality: sede.indirizzo.comune, addressRegion: sede.indirizzo.provincia || agenzia.provincia, addressCountry: 'IT' };
-  }
-  if (Array.isArray(sede.orariGoogle) && sede.orariGoogle.length) o.openingHours = sede.orariGoogle;
   if (reperibile === true) o.openingHours = ['Mo-Su 00:00-23:59'];
-  o.areaServed = (has(zone) ? zone : [agenzia.citta]).map((name) => ({ '@type': 'City', name }));
+  // Una scheda per ogni sede con indirizzo confermato.
+  const dep = sedi.filter((s) => has(s.indirizzo) && typeof s.indirizzo === 'object').map((s) => {
+    const d = { '@type': 'LocalBusiness', name: `${agenzia.nome} · ${s.citta}`, address: indirizzo(s.indirizzo) };
+    const t = has(s.telefono) ? s.telefono : has(agenzia.telefono) ? agenzia.telefono : null;
+    if (t) d.telephone = intl(t);
+    if (Array.isArray(s.orariGoogle) && s.orariGoogle.length) d.openingHours = s.orariGoogle;
+    return d;
+  });
+  if (dep.length) o.department = dep;
+  o.areaServed = (has(zone) ? zone : CITTA).map((name) => ({ '@type': 'City', name }));
   return `<script type="application/ld+json">${JSON.stringify(o).replace(/</g, '\\u003c')}</script>`;
 }
 
 // ------------------------------------------------------------------ sezioni della landing
 function secApertura() {
-  const g = guida.passi;
   return `
 <section class="hero" id="inizio" aria-labelledby="titolo" data-enter>
   <div class="wrap hero-grid split split-wide-left">
     <div class="hero-main">
       <img class="hero-leaf" src="/assets/img/logo/ramo.svg?v=${VERSION}" width="72" height="24" alt="">
-      <h1 id="titolo"><span class="h1-name">${esc(agenzia.nome)}</span> <span class="h1-place">Onoranze funebri a ${esc(agenzia.citta)}</span></h1>
+      <h1 id="titolo"><span class="h1-name">${esc(agenzia.nome)}</span> <span class="h1-place">Onoranze funebri a ${esc(CITTA_TXT)}</span></h1>
       <p class="hero-lead">${esc(agenzia.motto || 'Vi siamo accanto, dal primo momento.')}</p>
       <div class="hero-phone">
         <a class="hero-number tnum" href="${tel}">${icon('phone', 'i hero-number-i')}<span>${T(agenzia.telefono)}</span></a>
-        ${availLine() ? `<p class="hero-avail"><span class="dot" aria-hidden="true"></span>${availLine()}</p>` : ''}
+        ${availLine() ? `<p class="hero-avail"><span class="dot" aria-hidden="true"></span><span>${availLine()}<span class="hero-avail-x">, un solo numero per tutte le sedi</span></span></p>` : ''}
         ${servizi.prezzo ? `<p class="hero-price">${esc(servizi.prezzo.titolo)} <span class="nowrap">a partire da <strong class="tnum">${esc(servizi.prezzo.importo)}</strong></span></p>` : ''}
       </div>
       <div class="hero-actions">
         <a class="btn btn-primary btn-lg" href="${tel}">${icon('phone')}Chiama</a>
         <a class="btn btn-secondary btn-lg" href="${waHref()}" target="_blank" rel="noopener">${icon('wa')}Scrivi su WhatsApp</a>
       </div>
-      ${servizi.animali ? `<a class="hero-pet" href="#animali">${icon('paw', 'i hero-pet-i')}<span>Anche cremazione degli animali da compagnia</span>${icon('arrow', 'i i-sm')}</a>` : ''}
+      <ul class="hero-links" role="list">
+        ${pet ? `<li><a href="#servizi-pet">${icon('paw', 'i hero-link-i')}<span>Servizi per gli animali da compagnia</span></a></li>` : ''}
+        ${moduli.necrologi ? `<li><a href="#necrologi">${icon('arrow', 'i hero-link-i')}<span>Necrologi</span></a></li>` : ''}
+      </ul>
     </div>
     <aside class="hero-aside" aria-labelledby="subito">
       <p id="subito" class="aside-h">Se è appena successo</p>
@@ -281,40 +310,6 @@ function secApertura() {
     </aside>
   </div>
   ${foto.apertura ? `<div class="wrap"><figure class="hero-photo">${img(foto.apertura, '(min-width: 1240px) 1180px, 100vw', true)}</figure></div>` : ''}
-</section>`;
-}
-
-function secChiSiamo() {
-  const persona = (p) => `
-        <li class="person">
-          ${p.foto ? `<div class="person-photo">${img(p.foto, '(min-width: 900px) 240px, 40vw')}</div>` : ''}
-          <p class="person-name">${T(p.nome)}</p>
-          <p class="person-role">${T(p.ruolo)}</p>
-        </li>`;
-  return `
-<section class="sec" id="chi-siamo" aria-labelledby="h-chi">
-  <div class="wrap">
-    <div class="sec-head">
-      <h2 id="h-chi">Chi siamo</h2>
-      <p class="sec-lead">Seguiamo riti religiosi, civili e di altre confessioni con la stessa cura.</p>
-    </div>
-    ${foto.territorio ? `<figure class="band-photo">${foto.territorio.mobile ? `<picture><source media="(max-width: 599.98px)" srcset="/assets/img/${esc(foto.territorio.mobile)}.webp" width="800" height="600">${img(foto.territorio, '(min-width: 1248px) 1200px, calc(100vw - 40px)')}</picture>` : img(foto.territorio, '(min-width: 1248px) 1200px, calc(100vw - 40px)')}</figure>` : ''}
-    <div class="about-grid split">
-      <div class="about-story">
-        ${chiSiamo.storia.map((p) => `<p>${T(p)}</p>`).join('\n        ')}
-        ${foto.carro ? `<figure class="about-photo">${img(foto.carro, '(min-width: 960px) 460px, calc(100vw - 40px)')}${foto.carro.didascalia ? `<figcaption>${esc(foto.carro.didascalia)}</figcaption>` : ''}</figure>` : ''}
-        <h3 class="sub-h">Le persone</h3>
-        <ul class="people" role="list">${chiSiamo.persone.map(persona).join('')}
-        </ul>
-      </div>
-      <div class="about-how">
-        <h3 class="sub-h">Come lavoriamo</h3>
-        <dl class="how">
-          ${chiSiamo.modo.map((m) => `<div class="how-row"><dt>${esc(m.titolo)}</dt><dd>${esc(m.testo)}</dd></div>`).join('\n          ')}
-        </dl>
-      </div>
-    </div>
-  </div>
 </section>`;
 }
 
@@ -337,11 +332,11 @@ function secServizi() {
     !servizi.verificato ? tbcSpan('testi dei servizi da verificare con l’agenzia') : '',
   ].filter(Boolean);
   return `
-<section class="sec sec-alt" id="servizi" aria-labelledby="h-servizi">
+<section class="sec sec-alt" id="servizi-funebri" aria-labelledby="h-servizi">
   <div class="wrap">
     <div class="sec-head">
-      <h2 id="h-servizi">I nostri servizi</h2>
-      <p class="sec-lead">Di cosa ci occupiamo, prima, durante e dopo il funerale.</p>
+      <h2 id="h-servizi">Servizi funebri</h2>
+      <p class="sec-lead">Di cosa ci occupiamo, prima, durante e dopo il funerale, in tutte le nostre sedi.</p>
       ${notes.length ? `<p class="tbc-note">${notes.join(' ')}</p>` : ''}
     </div>
     ${servizi.prezzo ? `<div class="price-card">
@@ -356,19 +351,6 @@ function secServizi() {
     </div>` : ''}
     <div class="svc-grid">${servizi.gruppi.map(gruppo).join('')}
     </div>
-    ${servizi.animali ? `<div class="pet" id="animali" aria-labelledby="h-animali">
-      <div class="pet-mark" aria-hidden="true">${icon('paw', 'i pet-i')}</div>
-      <div class="pet-body">
-        <h3 id="h-animali" class="pet-h">${esc(servizi.animali.titolo)}</h3>
-        <p class="pet-t">${esc(servizi.animali.testo)}</p>
-        <ul class="pet-list" role="list">${servizi.animali.punti.map((x) => `<li>${icon('check', 'i pet-check')}${esc(x)}</li>`).join('')}</ul>
-        ${servizi.animali.disponibilita ? `<p class="pet-avail"><span class="dot" aria-hidden="true"></span>${esc(servizi.animali.disponibilita)}</p>` : ''}
-      </div>
-      <div class="pet-actions">
-        <a class="btn btn-primary" href="${tel}">${icon('phone')}Chiama</a>
-        <a class="btn btn-secondary" href="${waHref(servizi.animali.whatsapp || WA_TEXT)}" target="_blank" rel="noopener">${icon('wa')}WhatsApp</a>
-      </div>
-    </div>` : ''}
   </div>
 </section>`;
 }
@@ -403,50 +385,286 @@ function secCosaFare() {
 </section>`;
 }
 
+function secPet() {
+  if (!pet) return '';
+  const voci = pet.voci.filter((v) => v.attivo === true || isTbc(v.attivo));
+  return `
+<section class="sec pet-sec" id="servizi-pet" aria-labelledby="h-pet">
+  <div class="wrap pet-grid split">
+    <div class="pet-side">
+      <div class="pet-mark" aria-hidden="true">${icon('paw', 'i pet-i')}</div>
+      <h2 id="h-pet">${esc(pet.titolo)}</h2>
+      <p class="sec-lead">${esc(pet.testo)}</p>
+      ${!pet.verificato ? `<p class="tbc-note">${tbcSpan('testi dei servizi per gli animali da verificare con l’agenzia')}</p>` : ''}
+      ${pet.disponibilita ? `<p class="pet-avail"><span class="dot" aria-hidden="true"></span>${esc(pet.disponibilita)}</p>` : ''}
+      <div class="pet-actions">
+        <a class="btn btn-primary" href="${tel}">${icon('phone')}Chiama</a>
+        <a class="btn btn-secondary" href="${waHref(pet.whatsapp || WA_TEXT)}" target="_blank" rel="noopener">${icon('wa')}Scrivi su WhatsApp</a>
+      </div>
+    </div>
+    <ul class="pet-svc" role="list">
+      ${voci.map((v) => `<li><h3>${esc(v.titolo)}</h3><p>${isTbc(v.attivo) ? `${T(v.attivo)} ` : ''}${esc(v.testo)}</p></li>`).join('\n      ')}
+    </ul>
+  </div>
+</section>`;
+}
+
+function secPrevidenza() {
+  if (!previdenza) return '';
+  const P = previdenza;
+  return `
+<section class="sec sec-alt" id="previdenza" aria-labelledby="h-prev">
+  <div class="wrap prev-grid split">
+    <div class="prev-side">
+      <h2 id="h-prev">${esc(P.titolo)}</h2>
+      <p class="sec-lead">${esc(P.intro)}</p>
+      ${!P.verificato ? `<p class="tbc-note">${tbcSpan('testo della previdenza da verificare con l’agenzia')}</p>` : ''}
+      <p class="prev-cta-t">Fissate un appuntamento</p>
+      <div class="prev-actions">
+        <a class="btn btn-primary" href="${tel}">${icon('phone')}Chiama</a>
+        <a class="btn btn-secondary" href="${waHref(P.whatsapp || WA_TEXT)}" target="_blank" rel="noopener">${icon('wa')}Scrivi su WhatsApp</a>
+      </div>
+    </div>
+    <div class="prev-body">
+      <ol class="prev-list" role="list">
+        ${P.punti.map((x, i) => `<li><span class="prev-n" aria-hidden="true">${i + 1}</span><div><h3>${esc(x.titolo)}</h3><p>${esc(x.testo)}</p></div></li>`).join('\n        ')}
+      </ol>
+      ${P.pagamento ? `<p class="prev-pay">${T(P.pagamento)}</p>` : ''}
+    </div>
+  </div>
+</section>`;
+}
+
+// ------------------------------------------------------------------ necrologi (src/necrologi.mjs)
+const SLUG_OK = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+const necrologi = (moduli.necrologi ? datiNecrologi.necrologi || [] : [])
+  .filter((n) => n.consenso === true && (!n.visibileFinoAl || n.visibileFinoAl >= OGGI))
+  .sort((a, b) => (a.morte < b.morte ? 1 : a.morte > b.morte ? -1 : 0));
+{
+  const visti = new Set();
+  for (const n of necrologi) {
+    if (!SLUG_OK.test(n.slug || '')) throw new Error(`Necrologio "${n.nome}": slug non valido ("${n.slug}"). Solo minuscole, numeri e trattini.`);
+    if (visti.has(n.slug)) throw new Error(`Necrologio: slug ripetuto "${n.slug}".`);
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(n.morte || '')) throw new Error(`Necrologio "${n.nome}": data "morte" nel formato AAAA-MM-GG.`);
+    visti.add(n.slug);
+  }
+}
+// Esempio con segnaposto, solo in anteprima e solo se non c'è ancora nessun necrologio vero.
+const ESEMPIO = moduli.necrologi && !DEFINITIVO && datiNecrologi.esempioInAnteprima && !necrologi.length;
+const ex = (label) => `<span class="tbc">[ESEMPIO: ${esc(label)}]</span>`;
+const necroEsempio = {
+  esempio: true, slug: 'esempio',
+  nomeH: ex('Nome e cognome'), anniH: ex('età'), morteH: ex('data del decesso'), sedeH: ex('sede'),
+  annuncioH: ex('testo dell’annuncio, come sul manifesto'),
+  famigliaH: ex('Ne danno il triste annuncio… (familiari)'),
+  appuntamenti: [
+    { tipoH: 'Camera ardente', quandoH: ex('giorno e orari'), luogoH: ex('luogo') },
+    { tipoH: 'Funerale', quandoH: ex('giorno e ora'), luogoH: ex('chiesa o luogo del commiato') },
+    { tipoH: 'Sepoltura o cremazione', quandoH: ex('giorno'), luogoH: ex('cimitero') },
+  ],
+};
+// Valori già pronti in HTML, uguali per necrologi veri ed esempio.
+const nv = (n) => n.esempio ? n : {
+  slug: n.slug, foto: n.foto,
+  nomeH: esc(n.nome),
+  anniH: n.anni ? esc(String(n.anni)) : '',
+  morteH: esc(dataIt(n.morte)),
+  sedeH: n.sede ? esc(n.sede) : '',
+  annuncioH: n.annuncio ? esc(n.annuncio) : '',
+  famigliaH: n.famiglia ? esc(n.famiglia) : '',
+  appuntamenti: (n.appuntamenti || []).map((a) => ({
+    tipoH: esc(a.tipo),
+    quandoH: [a.data ? esc(dataIt(a.data, true)) : '', a.ora ? `ore ${esc(a.ora)}` : ''].filter(Boolean).join(', '),
+    luogoH: a.luogo ? esc(a.luogo) : '',
+    luogo: a.luogo,
+  })),
+};
+const necroUrl = (n) => `/necrologi/${n.slug}/`;
+const necroFoto = (n, cls) => n.foto
+  ? `<img class="${cls}" src="/assets/img/necrologi/${esc(n.foto.file)}.webp" width="480" height="480" alt="${esc(n.foto.alt || '')}" loading="lazy" decoding="async">`
+  : `<span class="${cls} obit-nophoto" aria-hidden="true"><img src="/assets/img/logo/ramo.svg?v=${VERSION}" width="72" height="24" alt=""></span>`;
+const necroCard = (raw, hTag = 'h3') => {
+  const n = nv(raw);
+  const prossimo = n.appuntamenti.find((a) => /funerale|commiato|cerimonia/i.test(a.tipoH)) || n.appuntamenti[0];
+  return `
+        <li class="obit">
+          ${necroFoto(n, 'obit-photo')}
+          <div class="obit-body">
+            <${hTag} class="obit-name"><a href="${necroUrl(n)}">${n.nomeH}</a></${hTag}>
+            <p class="obit-meta">${[n.anniH ? `di anni ${n.anniH}` : '', n.morteH].filter(Boolean).join(' · ')}</p>
+            ${prossimo ? `<p class="obit-next"><strong>${prossimo.tipoH}</strong> ${prossimo.quandoH}</p>` : ''}
+            ${n.esempio ? `<p class="obit-ex">${ex('compare solo in anteprima')}</p>` : ''}
+          </div>
+        </li>`;
+};
+const necroLista = (list, hTag) => `<ul class="obits" role="list">${list.map((n) => necroCard(n, hTag)).join('')}
+      </ul>`;
+const necroVuoto = () => `<div class="obit-empty">
+        <p>In questo momento non ci sono necrologi pubblicati.</p>
+        <p>Pubblichiamo un necrologio solo se la famiglia lo desidera. Per farlo, chiamateci o scriveteci.</p>
+      </div>`;
+
+function secNecrologi() {
+  if (!moduli.necrologi) return '';
+  const list = ESEMPIO ? [necroEsempio] : necrologi.slice(0, 6);
+  return `
+<section class="sec" id="necrologi" aria-labelledby="h-necro">
+  <div class="wrap">
+    <div class="sec-head sec-head-row">
+      <div>
+        <h2 id="h-necro">Necrologi</h2>
+        <p class="sec-lead">Gli annunci dei funerali che seguiamo, con gli orari e i luoghi per l’ultimo saluto. Li pubblichiamo con il consenso delle famiglie.</p>
+      </div>
+      ${list.length ? `<a class="link-arrow" href="/necrologi/">Tutti i necrologi${icon('arrow', 'i i-sm')}</a>` : ''}
+    </div>
+    ${list.length ? necroLista(list, 'h3') : necroVuoto()}
+  </div>
+</section>`;
+}
+
+const necroElencoBody = () => {
+  const list = ESEMPIO ? [necroEsempio] : necrologi;
+  return `
+<section class="sec legal-page" aria-labelledby="h-necro-all">
+  <div class="wrap">
+    <div class="sec-head">
+      <h1 id="h-necro-all">Necrologi</h1>
+      <p class="sec-lead">Gli annunci dei funerali seguiti dall’${esc(agenzia.nome)} a ${esc(CITTA_TXT)}, pubblicati con il consenso delle famiglie.</p>
+    </div>
+    ${list.length ? necroLista(list, 'h2') : necroVuoto()}
+    <p class="obit-foot">Per informazioni su un funerale: <a class="tnum" href="${tel}">${T(agenzia.telefono)}</a>${availLine() ? `, ${availLine().toLowerCase()}` : ''}.</p>
+  </div>
+</section>`;
+};
+
+const necroPaginaBody = (raw) => {
+  const n = nv(raw);
+  const url = abs(necroUrl(n));
+  const condividi = `https://wa.me/?text=${encodeURIComponent(`${raw.esempio ? 'Necrologio' : `Necrologio di ${raw.nome}`}: ${url}`)}`;
+  const appt = (a) => `
+          <li class="appt">
+            <h3>${a.tipoH}</h3>
+            ${a.quandoH ? `<p class="appt-when">${a.quandoH}</p>` : ''}
+            ${a.luogoH ? `<p class="appt-where">${icon('pin')}<span>${a.luogoH}</span></p>` : ''}
+            ${a.luogo ? `<a class="link-arrow" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(a.luogo)}" target="_blank" rel="noopener">Indicazioni stradali${icon('out', 'i i-sm')}</a>` : ''}
+          </li>`;
+  return `
+<article class="sec obit-page" aria-labelledby="h-obit">
+  <div class="wrap obit-wrap">
+    <p class="obit-back"><a class="link-arrow" href="/necrologi/">${icon('back', 'i i-sm')}Tutti i necrologi</a></p>
+    ${n.esempio ? `<p class="tbc-note">${ex('questa pagina mostra come appare un necrologio. Compare solo in anteprima.')}</p>` : ''}
+    <header class="obit-head">
+      ${necroFoto(n, 'obit-hphoto')}
+      <div>
+        ${n.annuncioH ? `<p class="obit-annuncio">${n.annuncioH}</p>` : ''}
+        <h1 id="h-obit" class="obit-h">${n.nomeH}</h1>
+        <p class="obit-meta">${[n.anniH ? `di anni ${n.anniH}` : '', n.morteH].filter(Boolean).join(' · ')}</p>
+      </div>
+    </header>
+    ${n.famigliaH ? `<p class="obit-fam">${n.famigliaH}</p>` : ''}
+    ${n.appuntamenti.length ? `<h2 class="obit-sub">Per l’ultimo saluto</h2>
+    <ol class="appts" role="list">${n.appuntamenti.map(appt).join('')}
+    </ol>` : ''}
+    <div class="obit-actions">
+      <a class="btn btn-secondary" href="${condividi}" target="_blank" rel="noopener">${icon('wa')}Condividi su WhatsApp</a>
+      <a class="btn btn-secondary" href="${tel}">${icon('phone')}Chiama l’agenzia</a>
+    </div>
+    <p class="obit-foot">Il servizio è seguito dall’${esc(agenzia.nome)}${n.sedeH ? `, sede di ${n.sedeH}` : ''}.</p>
+  </div>
+</article>`;
+};
+
+function secChiSiamo() {
+  const persona = (p) => `
+        <li class="person">
+          ${p.foto ? `<div class="person-photo">${img(p.foto, '(min-width: 900px) 240px, 40vw')}</div>` : ''}
+          <p class="person-name">${T(p.nome)}</p>
+          <p class="person-role">${T(p.ruolo)}</p>
+        </li>`;
+  return `
+<section class="sec sec-alt" id="chi-siamo" aria-labelledby="h-chi">
+  <div class="wrap">
+    <div class="sec-head">
+      <h2 id="h-chi">Chi siamo</h2>
+      <p class="sec-lead">Seguiamo riti religiosi, civili e di altre confessioni con la stessa cura, in tutte le nostre sedi.</p>
+    </div>
+    ${foto.territorio ? `<figure class="band-photo">${foto.territorio.mobile ? `<picture><source media="(max-width: 599.98px)" srcset="/assets/img/${esc(foto.territorio.mobile)}.webp" width="800" height="600">${img(foto.territorio, '(min-width: 1248px) 1200px, calc(100vw - 40px)')}</picture>` : img(foto.territorio, '(min-width: 1248px) 1200px, calc(100vw - 40px)')}</figure>` : ''}
+    <div class="about-grid split">
+      <div class="about-story">
+        ${chiSiamo.storia.map((p) => `<p>${T(p)}</p>`).join('\n        ')}
+        ${foto.carro ? `<figure class="about-photo">${img(foto.carro, '(min-width: 960px) 460px, calc(100vw - 40px)')}${foto.carro.didascalia ? `<figcaption>${esc(foto.carro.didascalia)}</figcaption>` : ''}</figure>` : ''}
+        <h3 class="sub-h">Le persone</h3>
+        <ul class="people" role="list">${chiSiamo.persone.map(persona).join('')}
+        </ul>
+      </div>
+      <div class="about-how">
+        <h3 class="sub-h">Come lavoriamo</h3>
+        <dl class="how">
+          ${chiSiamo.modo.map((m) => `<div class="how-row"><dt>${esc(m.titolo)}</dt><dd>${esc(m.testo)}</dd></div>`).join('\n          ')}
+        </dl>
+      </div>
+    </div>
+  </div>
+</section>`;
+}
+
 function orariHtml(o) {
   if (isTbc(o)) return `<p>${T(o)}</p>`;
   return `<dl class="hours">${o.map((r) => `<div><dt>${esc(r.giorni)}</dt><dd class="tnum">${esc(r.ore)}</dd></div>`).join('')}</dl>`;
 }
 
-function secDoveSiamo() {
-  const sedeHtml = (s, i) => {
+function secSedi() {
+  const conIndirizzo = sedi.filter((s) => has(s.indirizzo));
+  const prima = conIndirizzo[0];
+  const titoloMappa = (s) => `Mappa della sede di ${s.citta}: ${addrQuery(s.indirizzo)}`;
+  const card = (s) => {
     const ok = has(s.indirizzo);
     return `
-      <div class="place split">
-        <div class="place-info">
-          <h3 class="place-h">${T(s.nome)}</h3>
-          <p class="place-addr">${icon('pin')}<span>${fmtAddr(s.indirizzo)}</span></p>
-          <h4 class="mini-h">Orari dell’ufficio</h4>
-          ${orariHtml(s.orari)}
-          ${reperibile === true ? '<p class="place-note">Al telefono rispondiamo 24 ore su 24, anche fuori orario.</p>' : ''}
-          ${s.foto ? `<figure class="place-photo">${img(s.foto, '(min-width: 960px) 480px, 100vw')}</figure>` : ''}
-          <p class="place-actions">
-            ${ok ? `<a class="btn btn-secondary" href="${mapsDir(s.indirizzo)}" target="_blank" rel="noopener">${icon('out')}Indicazioni stradali</a>` : `<span class="btn btn-secondary is-disabled" aria-disabled="true">${icon('out')}Indicazioni stradali</span>`}
-          </p>
-        </div>
-        ${ok && MAPPA_SUBITO ? `<div class="map map-live">
-          <iframe src="${esc(mapsEmbed(s.indirizzo))}" title="Mappa: ${esc(addrQuery(s.indirizzo))}" loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe>
-        </div>` : `<div class="map" ${ok ? `data-map="${esc(mapsEmbed(s.indirizzo))}" data-map-title="Mappa: ${esc(addrQuery(s.indirizzo))}"` : ''}>
+      <li class="sede" id="${sedeId(s)}">
+        <h3 class="sede-h">${esc(s.citta)}</h3>
+        <p class="place-addr">${icon('pin')}<span>${fmtAddr(s.indirizzo)}</span></p>
+        ${has(s.telefono) ? `<p class="sede-tel"><a class="tnum" href="${telSede(s)}">${esc(s.telefono)}</a></p>` : ''}
+        <h4 class="mini-h">Orari dell’ufficio</h4>
+        ${orariHtml(s.orari)}
+        ${s.foto ? `<figure class="place-photo">${img(s.foto, '(min-width: 960px) 480px, 100vw')}</figure>` : ''}
+        <p class="sede-actions">
+          ${ok ? `<button class="btn btn-secondary btn-sm" type="button" data-map-to="${esc(mapsEmbed(s.indirizzo))}" data-map-title="${esc(titoloMappa(s))}" data-map-name="${esc(s.citta)}" aria-pressed="${s === prima}" aria-controls="mappa-sedi">${icon('map')}Vedi sulla mappa</button>
+          <a class="btn btn-secondary btn-sm" href="${mapsDir(s.indirizzo)}" target="_blank" rel="noopener">${icon('out')}Indicazioni</a>` : `<span class="btn btn-secondary btn-sm is-disabled" aria-disabled="true">${icon('out')}Indicazioni</span>`}
+        </p>
+      </li>`;
+  };
+  let mappa = '';
+  if (prima) {
+    mappa = MAPPA_SUBITO
+      ? `<div class="map map-wide map-live" id="mappa-sedi" data-map-box>
+          <iframe src="${esc(mapsEmbed(prima.indirizzo))}" title="${esc(titoloMappa(prima))}" loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe>
+        </div>`
+      : `<div class="map map-wide" id="mappa-sedi" data-map-box data-map="${esc(mapsEmbed(prima.indirizzo))}" data-map-title="${esc(titoloMappa(prima))}">
           <div class="map-ph">
             ${icon('map', 'i map-i')}
-            <p>${ok ? 'La mappa viene caricata da Google Maps solo quando premete il pulsante.' : tbcSpan('la mappa compare quando l’indirizzo è confermato')}</p>
-            <button class="btn btn-secondary map-btn" type="button" ${ok ? '' : 'disabled'} id="map-btn-${i}">Mostra la mappa</button>
+            <p>La mappa viene caricata da Google Maps solo quando premete il pulsante.</p>
+            <button class="btn btn-secondary map-btn" type="button">Mostra la mappa</button>
           </div>
-        </div>`}
+        </div>`;
+    mappa = `<div class="sedi-map">
+        <p class="map-label" aria-live="polite">Sulla mappa: <strong data-map-label>sede di ${esc(prima.citta)}</strong></p>
+        ${mappa}
       </div>`;
-  };
+  }
   let cf = '';
   if (isTbc(casaFuneraria)) cf = `<div class="cf"><h3 class="sub-h">Sala del commiato</h3><p>${T(casaFuneraria)}</p></div>`;
   else if (casaFuneraria) cf = `<div class="cf"><h3 class="sub-h">${esc(casaFuneraria.nome || 'Casa funeraria')}</h3>${casaFuneraria.indirizzo ? `<p class="place-addr">${icon('pin')}<span>${fmtAddr(casaFuneraria.indirizzo)}</span></p>` : ''}${casaFuneraria.descrizione ? `<p>${esc(casaFuneraria.descrizione)}</p>` : ''}</div>`;
   const zoneHtml = isTbc(zone) ? `<p>${T(zone)}</p>` : `<ul class="zones" role="list">${zone.map((z) => `<li>${esc(z)}</li>`).join('')}</ul>`;
   return `
-<section class="sec" id="dove-siamo" aria-labelledby="h-dove">
+<section class="sec" id="sedi" aria-labelledby="h-sedi">
   <div class="wrap">
     <div class="sec-head">
-      <h2 id="h-dove">Dove siamo</h2>
-      <p class="sec-lead">Potete venire in sede durante l’orario d’ufficio, oppure veniamo noi da voi.</p>
+      <h2 id="h-sedi">Le nostre sedi</h2>
+      <p class="sec-lead">${esc(CITTA_TXT)}. Potete venire nella sede più vicina durante l’orario d’ufficio, oppure veniamo noi da voi.${reperibile === true ? ' Al telefono rispondiamo 24 ore su 24, per tutte le sedi.' : ''}</p>
     </div>
-    ${sedi.map(sedeHtml).join('')}
+    <ul class="sedi" role="list">${sedi.map(card).join('')}
+    </ul>
+    ${mappa}
     <div class="where-extra">
       ${cf}
       <div class="zone-box"><h3 class="sub-h">Zone in cui lavoriamo</h3>${zoneHtml}</div>
@@ -511,16 +729,12 @@ function secContatti() {
 </section>`;
 }
 
-// Ordine delle sezioni della landing. Un modulo facoltativo (es. Avvisi e necrologi)
-// si aggiunge qui come nuova funzione, senza toccare le altre.
-const SEZIONI = [secApertura, secChiSiamo, secServizi, secCosaFare, secDoveSiamo, secContatti];
-if (moduli.necrologi) {
-  throw new Error('Il modulo "Avvisi e necrologi" è attivato in src/data.mjs ma non è ancora stato costruito: vedi README, Moduli facoltativi.');
-}
+// Ordine delle sezioni della landing (uguale al menu). Una sezione nuova si aggiunge qui come funzione.
+const SEZIONI = [secApertura, secServizi, secCosaFare, secPet, secPrevidenza, secNecrologi, secChiSiamo, secSedi, secContatti];
 
 // ------------------------------------------------------------------ pagine
-const TITLE = `Onoranze funebri a ${agenzia.citta} · ${agenzia.nome}`;
-const DESCRIPTION = `${agenzia.nome}: onoranze funebri a ${agenzia.citta}. Organizzazione del funerale, pratiche, cremazione, riti religiosi e civili. Cosa fare in caso di decesso.`;
+const TITLE = `${agenzia.nome} · Onoranze funebri a ${CITTA_TXT}`;
+const DESCRIPTION = `Onoranze funebri a ${CITTA_TXT}, reperibili 24 ore su 24. Funerali, cremazione, previdenza funeraria, servizi per gli animali da compagnia e necrologi.`;
 
 function page({ title, description, path, body, home = false, noindex = false, jsonld = '' }) {
   return `${head({ title, description, path, noindex, jsonld })}
@@ -558,6 +772,9 @@ const privacyBody = `
     <p>Quando ci telefonate, ci scrivete su WhatsApp o per email, oppure usate il modulo "Richiesta di informazioni", trattiamo i dati che ci comunicate: nome, numero di telefono, eventuale email e il contenuto del messaggio.</p>
     <p>Il modulo non salva nulla sul sito: prepara il messaggio e lo apre in WhatsApp o nel vostro programma di posta, da cui decidete voi se inviarlo.</p>
 
+${moduli.necrologi ? `    <h3>Necrologi</h3>
+    <p>Nella sezione "Necrologi" pubblichiamo nome, età, eventuale fotografia e informazioni sul funerale di una persona scomparsa solo su richiesta e con il consenso della famiglia. Ogni necrologio resta sul sito per un periodo limitato. Per correggerlo o toglierlo prima, basta chiedercelo ai contatti indicati sopra.</p>
+` : ''}
     <h2>Perché li trattiamo</h2>
     <p>Usiamo i vostri dati solo per rispondere alle vostre richieste e, se ce lo chiedete, per organizzare il servizio. La base giuridica è la vostra richiesta (art. 6, par. 1, lett. b del GDPR) e il consenso che date nel modulo (art. 6, par. 1, lett. a). Non usiamo i dati per pubblicità e non li cediamo a terzi.</p>
 
@@ -569,7 +786,7 @@ const privacyBody = `
       <li>Vercel Inc., che ospita il sito.</li>
       <li>WhatsApp (Meta Platforms Ireland Ltd.), se scegliete di scriverci su WhatsApp.</li>
       <li>Il vostro e il nostro fornitore di posta elettronica, se ci scrivete per email.</li>
-      <li>Google Ireland Ltd., ${MAPPA_SUBITO ? 'per la mappa di Google Maps nella sezione "Dove siamo"' : 'solo se scegliete di aprire la mappa'} (vedi la <a href="/cookie/">pagina sui cookie</a>).</li>
+      <li>Google Ireland Ltd., ${MAPPA_SUBITO ? 'per la mappa di Google Maps nella sezione "Le nostre sedi"' : 'solo se scegliete di aprire la mappa'} (vedi la <a href="/cookie/">pagina sui cookie</a>).</li>
     </ul>
     <p>Alcuni di questi fornitori possono trattare dati fuori dall’Unione europea, con le garanzie previste dal GDPR (decisione di adeguatezza UE-USA o clausole contrattuali standard).</p>
 
@@ -587,7 +804,7 @@ const cookieBody = `
     <p>I caratteri tipografici e tutti i file del sito sono ospitati sul nostro stesso dominio: aprendo il sito non contattate server di terze parti.</p>
 
     <h2>La mappa</h2>
-    ${MAPPA_SUBITO ? `<p>Nella sezione "Dove siamo" c’è una mappa di Google Maps, che si carica quando arrivate a quella parte della pagina. Da quel momento Google riceve il vostro indirizzo IP e può impostare i suoi cookie, secondo la <a href="https://policies.google.com/privacy?hl=it" rel="noopener">privacy di Google</a> e la sua <a href="https://policies.google.com/technologies/cookies?hl=it" rel="noopener">pagina sui cookie</a>. Potete bloccare o cancellare questi cookie dalle impostazioni del vostro browser.</p>` : `<p>Nella sezione "Dove siamo" la mappa di Google Maps non viene caricata in automatico. Compare solo se premete il pulsante "Mostra la mappa". Da quel momento Google può impostare cookie e ricevere il vostro indirizzo IP, secondo la <a href="https://policies.google.com/privacy?hl=it" rel="noopener">privacy di Google</a>. Se non premete il pulsante, nessun dato arriva a Google.</p>`}
+    ${MAPPA_SUBITO ? `<p>Nella sezione "Le nostre sedi" c’è una mappa di Google Maps, che si carica quando arrivate a quella parte della pagina. Da quel momento Google riceve il vostro indirizzo IP e può impostare i suoi cookie, secondo la <a href="https://policies.google.com/privacy?hl=it" rel="noopener">privacy di Google</a> e la sua <a href="https://policies.google.com/technologies/cookies?hl=it" rel="noopener">pagina sui cookie</a>. Potete bloccare o cancellare questi cookie dalle impostazioni del vostro browser.</p>` : `<p>Nella sezione "Le nostre sedi" la mappa di Google Maps non viene caricata in automatico. Compare solo se premete il pulsante "Mostra la mappa". Da quel momento Google può impostare cookie e ricevere il vostro indirizzo IP, secondo la <a href="https://policies.google.com/privacy?hl=it" rel="noopener">privacy di Google</a>. Se non premete il pulsante, nessun dato arriva a Google.</p>`}
 
     <h2>WhatsApp, telefono, email e indicazioni stradali</h2>
     <p>I pulsanti per scriverci su WhatsApp, per chiamarci, per scriverci un’email o per le indicazioni stradali aprono app e siti esterni (WhatsApp, il telefono, la posta, Google Maps) solo quando li premete. Da quel momento valgono le regole sulla privacy di quei servizi.</p>
@@ -623,6 +840,18 @@ const write = (rel, content) => { const f = join(OUT, rel); mkdirSync(dirname(f)
 write('index.html', page({ title: TITLE, description: DESCRIPTION, path: '/', home: true, jsonld: jsonLd(), body: SEZIONI.map((s) => s()).join('\n') }));
 write('privacy/index.html', page({ title: `Privacy · ${agenzia.nome}`, description: `Informativa sulla privacy del sito ${agenzia.nome}.`, path: '/privacy/', body: privacyBody }));
 write('cookie/index.html', page({ title: `Cookie · ${agenzia.nome}`, description: `Il sito ${agenzia.nome} non imposta cookie propri. Come funzionano la mappa di Google e i pulsanti esterni.`, path: '/cookie/', body: cookieBody }));
+if (moduli.necrologi) {
+  const descr = `Necrologi dell’${agenzia.nome}: annunci dei funerali a ${CITTA_TXT}, con orari e luoghi.`;
+  write('necrologi/index.html', page({ title: `Necrologi · ${agenzia.nome}`, description: descr, path: '/necrologi/', body: necroElencoBody() }));
+  for (const n of necrologi) {
+    write(`necrologi/${n.slug}/index.html`, page({
+      title: `${n.nome} · Necrologi · ${agenzia.nome}`,
+      description: `Necrologio di ${n.nome}${n.anni ? `, di anni ${n.anni}` : ''}: orari e luoghi per l’ultimo saluto.`,
+      path: necroUrl(n), noindex: n.noindex === true, body: necroPaginaBody(n),
+    }));
+  }
+  if (ESEMPIO) write('necrologi/esempio/index.html', page({ title: `Esempio di necrologio · ${agenzia.nome}`, description: descr, path: '/necrologi/esempio/', noindex: true, body: necroPaginaBody(necroEsempio) }));
+}
 write('404.html', page({ title: `Pagina non trovata · ${agenzia.nome}`, description: DESCRIPTION, path: '/404.html', noindex: true, body: notFoundBody }));
 
 cpSync(join(ROOT, 'assets'), join(OUT, 'assets'), { recursive: true, filter: (s) => !s.endsWith('.md') });
@@ -639,7 +868,7 @@ write('site.webmanifest', JSON.stringify({
 write('robots.txt', INDEXABLE ? `User-agent: *\nAllow: /\n\nSitemap: ${abs('/sitemap.xml')}\n` : 'User-agent: *\nDisallow: /\n');
 if (BASE) {
   const today = new Date().toISOString().slice(0, 10);
-  const urls = ['/', '/privacy/', '/cookie/'].map((p) => `  <url><loc>${abs(p)}</loc><lastmod>${today}</lastmod></url>`).join('\n');
+  const urls = ['/', ...(moduli.necrologi ? ['/necrologi/', ...necrologi.filter((n) => n.noindex !== true).map(necroUrl)] : []), '/privacy/', '/cookie/'].map((p) => `  <url><loc>${abs(p)}</loc><lastmod>${today}</lastmod></url>`).join('\n');
   write('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls}\n</urlset>\n`);
 }
 
@@ -662,9 +891,16 @@ Stato: **${pending.length} dati da confermare**, **${verifiche.length} testi da 
 - Prezzo: su richiesta di dime il sito mostra "Servizio funebre completo a partire da 2.500 €" (apertura e servizi), come nei post.
   "Cremazioni complete 2.400 €" compare in un solo post e **non** è sul sito: si aggiunge se il cliente lo conferma.
 - Foto del carro funebre a San Brizio (post del 6 novembre): usata su richiesta di dime, in "Chi siamo".
-- La pagina "San Maurizio" di **Marsciano** (facebook.com/agenziafunebre1, Via Giovanni XXIII 26 su Cylex) è una pagina diversa:
-  nessun suo dato è usato nel sito.
-- [ ] Confermare che l'agenzia di Marsciano non c'entra (o se è la stessa società con una sede a Spoleto).
+- Primo feedback del cliente (4 dicembre 2026), applicato:
+  - il sito è di **tutta l'agenzia**, con le sedi di ${CITTA_TXT} (non più solo Spoleto);
+  - menu: ${NAV.map(([, l]) => l).join(', ')};
+  - "Servizi funebri" solo per le persone; "Servizi pet" in una sezione propria, con gioielli ricordo (solo per animali),
+    diamantificazione delle ceneri e cancellazione dall'anagrafe con il microchip;
+  - "Previdenza funeraria" in una sezione propria;
+  - sezione "Necrologi" (modulo facoltativo del preventivo, ora attivato): i necrologi si scrivono in \`src/necrologi.mjs\`.
+    ${ESEMPIO ? 'Finché non ce n’è uno vero, in anteprima compare un necrologio **d’esempio** con i campi segnaposto.' : ''}
+- Il pacchetto Start prevede una pagina fino a 6 sezioni: con il feedback la pagina ne ha ${SEZIONI.length}. Da regolare nel preventivo
+  insieme al modulo Necrologi.
 
 ## 2. Dati che compaiono sul sito
 
@@ -682,7 +918,7 @@ ${verifiche.map((v) => `- [ ] ${v}`).join('\n') || 'Tutti i testi sono stati ver
 
 - [ ] Logo in originale (file vettoriale o PNG grande): quello del sito è ricavato dalla foto profilo. Confermare che va bene.
 - [ ] Le altre foto della pagina Facebook arrivate finora sono screenshot (bassa risoluzione, alcune con prezzi o scritte sopra): non sono usate.
-  Servono gli originali dal telefono del cliente: sede esterna con insegna, ufficio, sala, carro funebre (senza persone in lutto).
+  Servono gli originali dal telefono del cliente: le quattro sedi con insegna, ufficio, sala, carro funebre (senza persone in lutto).
 - [ ] Foto (prima scelta: dal cliente, originali ad alta risoluzione): sede esterna con insegna, interni, sala del commiato o casa funeraria, mezzi, staff (con consenso scritto di ogni persona ritratta).
 - [ ] In alternativa: servizio foto dime (facoltativo nel preventivo, mezza giornata, solo luoghi, mezzi e dettagli).
 - [ ] Mai foto da Facebook, Google Maps o siti di altre agenzie senza permesso scritto; mai foto di funerali reali o di persone in lutto.
@@ -691,7 +927,9 @@ ${verifiche.map((v) => `- [ ] ${v}`).join('\n') || 'Tutti i testi sono stati ver
 
 - [ ] Dominio: esiste già? Verificare la disponibilità (es. sanmauriziofunebre.it) e registrarlo **a nome del cliente**.
 - [ ] Modulo contatti: solo WhatsApp e programma di posta (predefinito) oppure invio email con Resend (servono le chiavi su Vercel, vedi README).
-- [ ] Moduli facoltativi del preventivo: Avvisi e necrologi${moduli.necrologi ? ' (attivato)' : ' (non attivato)'}, versione con foto professionali${moduli.fotoProfessionali ? ' (attivata)' : ' (non attivata)'}.
+- [ ] Moduli facoltativi del preventivo: Avvisi e necrologi${moduli.necrologi ? ' (attivato su richiesta del cliente)' : ' (non attivato)'}, versione con foto professionali${moduli.fotoProfessionali ? ' (attivata)' : ' (non attivata)'}.
+- [ ] Necrologi: chi li manda a dime e come (es. WhatsApp con testo, foto e consenso firmato della famiglia), in quanto tempo si pubblicano,
+  per quanti giorni restano online (campo visibileFinoAl). In futuro si può aggiungere un pannello per pubblicarli da soli.
 
 ## 6. Prima della pubblicazione definitiva
 
