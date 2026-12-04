@@ -146,6 +146,25 @@ export const servizi = {
   // Diventa true quando l'agenzia ha riletto i testi dei servizi.
   // Le voci con attivo: true sono quelle che l'agenzia elenca nei suoi post su Facebook.
   verificato: false,
+  // Prezzo di partenza (ripetuto in molti post: "Servizio completo a partire da 2.500 €").
+  // Compare in apertura e in evidenza nei servizi. null = non compare.
+  prezzo: {
+    titolo: 'Servizio funebre completo',
+    importo: '2.500 €',
+    nota: 'Chiamateci: vi spieghiamo cosa comprende e cosa si può aggiungere, secondo i vostri desideri.',
+  },
+  // Riquadro in evidenza per la cremazione degli animali (post del 7 novembre). null = non compare.
+  animali: {
+    titolo: 'Cremazione degli animali da compagnia',
+    testo: 'Anche l’addio a un animale di casa merita rispetto. Ce ne occupiamo noi, con la stessa cura.',
+    punti: [
+      'Cremazione individuale',
+      'Urne artigianali',
+      'Recupero dell’animale a casa o dalla clinica veterinaria',
+    ],
+    disponibilita: 'Operativi 24 ore su 24',
+    whatsapp: 'Buongiorno, vorrei informazioni sulla cremazione del mio animale.',
+  },
   gruppi: [
     {
       titolo: 'Organizzazione',
@@ -231,11 +250,6 @@ export const servizi = {
           testo: 'Prepariamo i manifesti funebri e i biglietti di ringraziamento.',
           attivo: tbc('servizio: manifesti, necrologi e ringraziamenti'),
         },
-        {
-          titolo: 'Animali da compagnia',
-          testo: 'Cremazione individuale, urne artigianali e recupero dell’animale a casa o dalla clinica veterinaria, 24 ore su 24.',
-          attivo: true, // post "Servizio cremazione pet" del 7 novembre
-        },
       ],
     },
   ],
@@ -246,6 +260,8 @@ export const servizi = {
 export const daVerificare = [
   'WhatsApp: il sito usa il cellulare 333 587 6113. Confermare che sia attivo su WhatsApp.',
   'Zone servite: Spoleto, Campello sul Clitunno, Castel Ritaldi e Foligno (dagli hashtag dei post). Confermare o correggere.',
+  'Prezzo "a partire da 2.500 €": confermare che è ancora valido, che è IVA inclusa e cosa comprende il servizio completo.',
+  'Foto del carro a San Brizio: serve il consenso scritto delle due persone ritratte e, se possibile, la foto originale (quella usata viene da Facebook, 526 px).',
   'Indirizzo: i post scrivono "Corso Flaminio, 132" e una volta "Corso Flaminio, 132 156". Confermare il numero civico.',
 ];
 
@@ -330,6 +346,15 @@ export const mappa = { caricamento: 'subito' };
 export const foto = {
   // Foto larga sotto l'apertura (es. la sede con l'insegna): { file, alt, w, h }
   apertura: null,
+  // Foto del cliente (post Facebook del 6 novembre), in "Chi siamo". Ritaglio 4:5.
+  carro: {
+    file: 'carro-san-brizio',
+    larghezze: [420, 526],
+    w: 526,
+    h: 658,
+    alt: 'Il carro funebre color bronzo dell’agenzia, con il logo San Maurizio sulla portiera, davanti alla chiesa di San Brizio',
+    didascalia: 'Il nostro carro funebre a San Brizio, Spoleto.',
+  },
   // Foto del territorio nella sezione "Chi siamo". File: assets/img/<file>-<larghezza>.webp
   // Licenza e autore in assets/img/LICENZE.md; il credito compare nel piè di pagina.
   territorio: {

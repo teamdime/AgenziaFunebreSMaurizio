@@ -85,6 +85,8 @@ const ICONS = {
   menu: '<path d="M4 7h16M4 12h16M4 17h16"/>',
   close: '<path d="M18 6 6 18"/><path d="m6 6 12 12"/>',
   fb: '<path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/>',
+  paw: '<circle cx="11" cy="4" r="2"/><circle cx="18" cy="8" r="2"/><circle cx="20" cy="16" r="2"/><path d="M9 10a5 5 0 0 1 5 5v3.5a3.5 3.5 0 0 1-6.84 1.045Q6.52 17.48 4.46 16.84A3.5 3.5 0 0 1 5.5 10Z"/>',
+  check: '<path d="M20 6 9 17l-5-5"/>',
   map: '<path d="M14.106 5.553a2 2 0 0 0 1.788 0l3.659-1.83A1 1 0 0 1 21 4.619v12.764a1 1 0 0 1-.553.894l-4.553 2.277a2 2 0 0 1-1.788 0l-4.212-2.106a2 2 0 0 0-1.788 0l-3.659 1.83A1 1 0 0 1 3 19.381V6.618a1 1 0 0 1 .553-.894l4.553-2.277a2 2 0 0 1 1.788 0z"/><path d="M15 5.764v15"/><path d="M9 3.236v15"/>',
 };
 const WA_PATH = 'M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 0 1-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 0 1-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 0 1 2.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0 0 12.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 0 0 5.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 0 0-3.48-8.413Z';
@@ -235,6 +237,7 @@ function jsonLd() {
   if (has(agenzia.telefono)) o.telephone = intl(agenzia.telefono);
   if (has(agenzia.email)) o.email = agenzia.email;
   if (agenzia.facebook) o.sameAs = [agenzia.facebook];
+  if (servizi.prezzo) o.priceRange = `da ${servizi.prezzo.importo}`;
   if (has(agenzia.legale.ragioneSociale)) o.legalName = agenzia.legale.ragioneSociale;
   if (has(agenzia.legale.piva)) o.vatID = 'IT' + digits(agenzia.legale.piva).replace(/^\+?(IT)?/i, '');
   if (has(sede.indirizzo) && typeof sede.indirizzo === 'object') {
@@ -259,11 +262,13 @@ function secApertura() {
       <div class="hero-phone">
         <a class="hero-number tnum" href="${tel}">${icon('phone', 'i hero-number-i')}<span>${T(agenzia.telefono)}</span></a>
         ${availLine() ? `<p class="hero-avail"><span class="dot" aria-hidden="true"></span>${availLine()}</p>` : ''}
+        ${servizi.prezzo ? `<p class="hero-price">${esc(servizi.prezzo.titolo)} <span class="nowrap">a partire da <strong class="tnum">${esc(servizi.prezzo.importo)}</strong></span></p>` : ''}
       </div>
       <div class="hero-actions">
         <a class="btn btn-primary btn-lg" href="${tel}">${icon('phone')}Chiama</a>
         <a class="btn btn-secondary btn-lg" href="${waHref()}" target="_blank" rel="noopener">${icon('wa')}Scrivi su WhatsApp</a>
       </div>
+      ${servizi.animali ? `<a class="hero-pet" href="#animali">${icon('paw', 'i hero-pet-i')}<span>Anche cremazione degli animali da compagnia</span>${icon('arrow', 'i i-sm')}</a>` : ''}
     </div>
     <aside class="hero-aside" aria-labelledby="subito">
       <p id="subito" class="aside-h">Se è appena successo</p>
@@ -297,6 +302,7 @@ function secChiSiamo() {
     <div class="about-grid split">
       <div class="about-story">
         ${chiSiamo.storia.map((p) => `<p>${T(p)}</p>`).join('\n        ')}
+        ${foto.carro ? `<figure class="about-photo">${img(foto.carro, '(min-width: 960px) 460px, calc(100vw - 40px)')}${foto.carro.didascalia ? `<figcaption>${esc(foto.carro.didascalia)}</figcaption>` : ''}</figure>` : ''}
         <h3 class="sub-h">Le persone</h3>
         <ul class="people" role="list">${chiSiamo.persone.map(persona).join('')}
         </ul>
@@ -338,8 +344,31 @@ function secServizi() {
       <p class="sec-lead">Di cosa ci occupiamo, prima, durante e dopo il funerale.</p>
       ${notes.length ? `<p class="tbc-note">${notes.join(' ')}</p>` : ''}
     </div>
+    ${servizi.prezzo ? `<div class="price-card">
+      <div class="price-main">
+        <p class="price-k">${esc(servizi.prezzo.titolo)}</p>
+        <p class="price-v">a partire da <strong class="tnum">${esc(servizi.prezzo.importo)}</strong></p>
+      </div>
+      <div class="price-side">
+        ${servizi.prezzo.nota ? `<p class="price-n">${esc(servizi.prezzo.nota)}</p>` : ''}
+        <a class="btn btn-primary" href="${tel}">${icon('phone')}Chiama ${has(agenzia.telefono) ? `<span class="tnum">${esc(agenzia.telefono)}</span>` : ''}</a>
+      </div>
+    </div>` : ''}
     <div class="svc-grid">${servizi.gruppi.map(gruppo).join('')}
     </div>
+    ${servizi.animali ? `<div class="pet" id="animali" aria-labelledby="h-animali">
+      <div class="pet-mark" aria-hidden="true">${icon('paw', 'i pet-i')}</div>
+      <div class="pet-body">
+        <h3 id="h-animali" class="pet-h">${esc(servizi.animali.titolo)}</h3>
+        <p class="pet-t">${esc(servizi.animali.testo)}</p>
+        <ul class="pet-list" role="list">${servizi.animali.punti.map((x) => `<li>${icon('check', 'i pet-check')}${esc(x)}</li>`).join('')}</ul>
+        ${servizi.animali.disponibilita ? `<p class="pet-avail"><span class="dot" aria-hidden="true"></span>${esc(servizi.animali.disponibilita)}</p>` : ''}
+      </div>
+      <div class="pet-actions">
+        <a class="btn btn-primary" href="${tel}">${icon('phone')}Chiama</a>
+        <a class="btn btn-secondary" href="${waHref(servizi.animali.whatsapp || WA_TEXT)}" target="_blank" rel="noopener">${icon('wa')}WhatsApp</a>
+      </div>
+    </div>` : ''}
   </div>
 </section>`;
 }
@@ -630,8 +659,9 @@ Stato: **${pending.length} dati da confermare**, **${verifiche.length} testi da 
   Dagli screenshot inviati da dime (4 dicembre 2026) sono stati presi: telefono, indirizzo, reperibilità 24 ore su 24,
   servizi elencati nei post, zone (dagli hashtag), data di apertura della sede e logo (vettorializzato in \`assets/img/logo/\`).
   I colori del sito vengono dal logo (oro e bronzo) su fondo avorio: il nero del profilo non si usa come sfondo (brief).
-- Prezzi ("servizio completo a partire da 2.500 €", "cremazioni complete 2.400 €"): **non** sono sul sito, come da brief.
-  Se il cliente li vuole, si decide nel giro di modifiche.
+- Prezzo: su richiesta di dime il sito mostra "Servizio funebre completo a partire da 2.500 €" (apertura e servizi), come nei post.
+  "Cremazioni complete 2.400 €" compare in un solo post e **non** è sul sito: si aggiunge se il cliente lo conferma.
+- Foto del carro funebre a San Brizio (post del 6 novembre): usata su richiesta di dime, in "Chi siamo".
 - La pagina "San Maurizio" di **Marsciano** (facebook.com/agenziafunebre1, Via Giovanni XXIII 26 su Cylex) è una pagina diversa:
   nessun suo dato è usato nel sito.
 - [ ] Confermare che l'agenzia di Marsciano non c'entra (o se è la stessa società con una sede a Spoleto).
@@ -651,7 +681,7 @@ ${verifiche.map((v) => `- [ ] ${v}`).join('\n') || 'Tutti i testi sono stati ver
 ## 4. Materiali da ricevere
 
 - [ ] Logo in originale (file vettoriale o PNG grande): quello del sito è ricavato dalla foto profilo. Confermare che va bene.
-- [ ] Le foto della pagina Facebook arrivate finora sono screenshot (bassa risoluzione, alcune con prezzi o scritte sopra): non sono usate.
+- [ ] Le altre foto della pagina Facebook arrivate finora sono screenshot (bassa risoluzione, alcune con prezzi o scritte sopra): non sono usate.
   Servono gli originali dal telefono del cliente: sede esterna con insegna, ufficio, sala, carro funebre (senza persone in lutto).
 - [ ] Foto (prima scelta: dal cliente, originali ad alta risoluzione): sede esterna con insegna, interni, sala del commiato o casa funeraria, mezzi, staff (con consenso scritto di ogni persona ritratta).
 - [ ] In alternativa: servizio foto dime (facoltativo nel preventivo, mezza giornata, solo luoghi, mezzi e dettagli).

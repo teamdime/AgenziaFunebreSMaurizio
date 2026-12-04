@@ -109,8 +109,10 @@ I dati del sito vengono dalla pagina Facebook dell'agenzia (link in `agenzia.fac
 da dime: telefono 333 587 6113, sede in Corso Flaminio 132 a San Giacomo di Spoleto, reperibilità 24 ore su 24, servizi
 elencati nei post, zone (dagli hashtag), apertura a novembre 2026, logo. I dati dedotti ma non scritti in chiaro
 (WhatsApp sullo stesso numero, zone, numero civico) sono in `daVerificare` in `src/data.mjs` e in `DA-COMPLETARE.md`.
-I prezzi pubblicati nei post non compaiono sul sito (brief). Le foto dei post non sono usate: sono screenshot a bassa
-risoluzione, alcune con prezzi o scritte sopra; servono gli originali.
+Su richiesta di dime il sito mostra il prezzo dei post ("Servizio funebre completo a partire da 2.500 €", in `servizi.prezzo`),
+la foto del carro funebre a San Brizio (`foto.carro`) e un riquadro in evidenza per la cremazione degli animali
+(`servizi.animali`, ancora `#animali`, collegato dall'apertura). Le altre foto dei post sono screenshot a bassa risoluzione:
+servono gli originali.
 
 ## Logo e colori
 

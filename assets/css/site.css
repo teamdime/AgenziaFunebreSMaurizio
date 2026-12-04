@@ -97,7 +97,8 @@ a:not(.btn, .skip):hover { color: var(--gold-ink-2); text-decoration-thickness: 
   background: var(--gold-ink); color: #fff; padding: 12px 18px; border-radius: var(--radius);
   font-weight: 600; text-decoration: none; transform: translateY(-150%);
 }
-.skip:focus, .skip:hover { transform: none; color: #fff; }
+.skip:focus { transform: none; color: #fff; }
+.skip:hover { color: #fff; }
 
 /* segnaposto per i dati da confermare (solo anteprima) */
 .tbc {
@@ -245,6 +246,16 @@ a:not(.btn, .skip):hover { color: var(--gold-ink-2); text-decoration-thickness: 
 .hero-number-i { width: 0.8em; height: 0.8em; color: var(--gold-ink); stroke-width: 1.6; }
 .hero-number .tbc { font-size: 1.05rem; }
 .hero-avail { display: flex; align-items: center; gap: 0.6rem; margin: 0.6rem 0 0; color: var(--stone); font-weight: 500; }
+.nowrap { white-space: nowrap; }
+.hero-price { margin: 0.9rem 0 0; font-size: 1.125rem; color: var(--ink-2); }
+.hero-price strong { color: var(--gold-ink); font-weight: 700; font-size: 1.25rem; }
+.hero-pet {
+  display: inline-flex; align-items: center; gap: 0.55rem; min-height: 48px; margin-top: 1.25rem;
+  color: var(--gold-ink); font-weight: 600; text-decoration: none;
+}
+.hero-pet span { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.2em; }
+.hero-pet:hover span { text-decoration-thickness: 2px; }
+.hero-pet-i { width: 1.25em; height: 1.25em; flex: none; }
 .dot { width: 9px; height: 9px; border-radius: 50%; background: var(--gold); box-shadow: 0 0 0 4px rgba(184, 137, 46, 0.2); flex: none; }
 .hero-actions { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 1.75rem; }
 @media (max-width: 559.98px) { .hero-actions .btn { flex: 1 1 100%; } }
@@ -277,6 +288,9 @@ a:not(.btn, .skip):hover { color: var(--gold-ink-2); text-decoration-thickness: 
 @media (max-width: 599.98px) { .band-photo img { aspect-ratio: 4 / 3; } }
 .foot-credits { font-size: 0.875rem; }
 .about-grid { display: grid; gap: clamp(3rem, 2rem + 4vw, 6rem); }
+.about-photo { margin: 2rem 0 2.5rem; }
+.about-photo img { width: 100%; max-width: 460px; aspect-ratio: 4 / 5; object-fit: cover; border-radius: var(--radius-lg); }
+.about-photo figcaption { margin-top: 0.6rem; font-size: 0.9375rem; color: var(--stone); }
 @media (min-width: 960px) { .about-grid { gap: 0 24px; } }
 .about-story > p { font-size: 1.0625rem; max-width: 36rem; }
 .about-story .sub-h { margin-top: 2.5rem; }
@@ -302,6 +316,40 @@ a:not(.btn, .skip):hover { color: var(--gold-ink-2); text-decoration-thickness: 
 .svc-list li { padding: 1.1rem 0; border-bottom: 1px solid var(--line); }
 .svc-list h4 { font-family: var(--f-sans); font-weight: 650; font-size: 1.0625rem; line-height: 1.2; margin-bottom: 0.35rem; }
 .svc-list p { margin: 0; color: var(--ink-2); }
+
+/* prezzo in evidenza */
+.price-card {
+  display: grid; gap: 1.25rem 24px; align-items: center;
+  margin-bottom: clamp(2.5rem, 2rem + 2vw, 3.5rem); padding: clamp(1.5rem, 1rem + 2vw, 2.25rem);
+  background: var(--paper); border: 1px solid var(--line); border-left: 4px solid var(--gold); border-radius: var(--radius-lg);
+}
+@media (min-width: 760px) { .price-card { grid-template-columns: 1fr 1fr; } }
+.price-k { margin: 0; font-weight: 600; color: var(--stone); }
+.price-v { margin: 0.2rem 0 0; font-family: var(--f-serif); font-size: clamp(1.6rem, 1.3rem + 1.2vw, 2.2rem); line-height: 1.15; }
+.price-v strong { font-family: var(--f-sans); font-weight: 700; color: var(--gold-ink); white-space: nowrap; }
+.price-n { margin: 0 0 1rem; color: var(--ink-2); }
+
+/* cremazione animali in evidenza */
+.pet {
+  display: grid; gap: 1.25rem 2rem; margin-top: clamp(2.5rem, 2rem + 2vw, 3.5rem);
+  padding: clamp(1.5rem, 1rem + 2.5vw, 2.75rem); background: var(--tint);
+  border: 1px solid #e3d7bf; border-radius: var(--radius-lg); scroll-margin-top: calc(var(--header-h) + 16px);
+}
+@media (min-width: 960px) { .pet { grid-template-columns: auto 1fr auto; align-items: center; } }
+.pet-mark {
+  display: grid; place-items: center; width: 64px; height: 64px; border-radius: 50%;
+  background: var(--paper); border: 1px solid #e3d7bf; color: var(--gold-ink);
+}
+.pet-i { width: 30px; height: 30px; stroke-width: 1.6; }
+.pet-h { font-family: var(--f-serif); font-weight: 600; font-size: clamp(1.6rem, 1.3rem + 1.2vw, 2.1rem); line-height: 1.12; }
+.pet-t { margin: 0.6rem 0 0; color: var(--ink-2); max-width: 38rem; }
+.pet-list { list-style: none; margin: 1rem 0 0; padding: 0; display: grid; gap: 0.45rem; }
+.pet-list li { display: flex; gap: 0.6rem; align-items: flex-start; }
+.pet-check { width: 1.1em; height: 1.1em; margin-top: 0.3em; color: var(--gold-ink); flex: none; stroke-width: 2.2; }
+.pet-avail { display: flex; align-items: center; gap: 0.6rem; margin: 1rem 0 0; font-weight: 600; color: var(--gold-ink); }
+.pet-actions { display: flex; flex-wrap: wrap; gap: 0.75rem; }
+@media (min-width: 960px) { .pet-actions { flex-direction: column; } }
+@media (max-width: 559.98px) { .pet-actions .btn { flex: 1 1 100%; } }
 
 /* ---------------------------------------------------------------- cosa fare */
 .guide-grid { display: grid; gap: clamp(2.5rem, 2rem + 3vw, 5rem); }

@@ -4,7 +4,7 @@
 > i dati vengono inseriti in `src/data.mjs`. Ogni voce qui sotto compare oggi sul sito
 > come segnaposto evidenziato **[DA CONFERMARE: …]**.
 
-Stato: **16 dati da confermare**, **5 testi da verificare**. Il sito non si fa indicizzare da Google finché l’elenco non è vuoto.
+Stato: **16 dati da confermare**, **7 testi da verificare**. Il sito non si fa indicizzare da Google finché l’elenco non è vuoto.
 
 ## 1. Pagina Facebook e fonti
 
@@ -12,8 +12,9 @@ Stato: **16 dati da confermare**, **5 testi da verificare**. Il sito non si fa i
   Dagli screenshot inviati da dime (4 dicembre 2026) sono stati presi: telefono, indirizzo, reperibilità 24 ore su 24,
   servizi elencati nei post, zone (dagli hashtag), data di apertura della sede e logo (vettorializzato in `assets/img/logo/`).
   I colori del sito vengono dal logo (oro e bronzo) su fondo avorio: il nero del profilo non si usa come sfondo (brief).
-- Prezzi ("servizio completo a partire da 2.500 €", "cremazioni complete 2.400 €"): **non** sono sul sito, come da brief.
-  Se il cliente li vuole, si decide nel giro di modifiche.
+- Prezzo: su richiesta di dime il sito mostra "Servizio funebre completo a partire da 2.500 €" (apertura e servizi), come nei post.
+  "Cremazioni complete 2.400 €" compare in un solo post e **non** è sul sito: si aggiunge se il cliente lo conferma.
+- Foto del carro funebre a San Brizio (post del 6 novembre): usata su richiesta di dime, in "Chi siamo".
 - La pagina "San Maurizio" di **Marsciano** (facebook.com/agenziafunebre1, Via Giovanni XXIII 26 su Cylex) è una pagina diversa:
   nessun suo dato è usato nel sito.
 - [ ] Confermare che l'agenzia di Marsciano non c'entra (o se è la stessa società con una sede a Spoleto).
@@ -57,6 +58,8 @@ Stato: **16 dati da confermare**, **5 testi da verificare**. Il sito non si fa i
 - [ ] Testi dei servizi da verificare con l’agenzia. Poi in src/data.mjs: servizi.verificato = true
 - [ ] WhatsApp: il sito usa il cellulare 333 587 6113. Confermare che sia attivo su WhatsApp. Poi togliere la riga da daVerificare in src/data.mjs.
 - [ ] Zone servite: Spoleto, Campello sul Clitunno, Castel Ritaldi e Foligno (dagli hashtag dei post). Confermare o correggere. Poi togliere la riga da daVerificare in src/data.mjs.
+- [ ] Prezzo "a partire da 2.500 €": confermare che è ancora valido, che è IVA inclusa e cosa comprende il servizio completo. Poi togliere la riga da daVerificare in src/data.mjs.
+- [ ] Foto del carro a San Brizio: serve il consenso scritto delle due persone ritratte e, se possibile, la foto originale (quella usata viene da Facebook, 526 px). Poi togliere la riga da daVerificare in src/data.mjs.
 - [ ] Indirizzo: i post scrivono "Corso Flaminio, 132" e una volta "Corso Flaminio, 132 156". Confermare il numero civico. Poi togliere la riga da daVerificare in src/data.mjs.
 - [ ] Testi "Chi siamo" (storia e "Come lavoriamo"): da rivedere nel giro di modifiche. La frase di apertura ("Un ultimo saluto, secondo i vostri desideri.") viene da un post dell'agenzia.
 - [ ] Informativa privacy e pagina cookie: far rileggere al consulente del cliente.
@@ -66,7 +69,7 @@ Stato: **16 dati da confermare**, **5 testi da verificare**. Il sito non si fa i
 ## 4. Materiali da ricevere
 
 - [ ] Logo in originale (file vettoriale o PNG grande): quello del sito è ricavato dalla foto profilo. Confermare che va bene.
-- [ ] Le foto della pagina Facebook arrivate finora sono screenshot (bassa risoluzione, alcune con prezzi o scritte sopra): non sono usate.
+- [ ] Le altre foto della pagina Facebook arrivate finora sono screenshot (bassa risoluzione, alcune con prezzi o scritte sopra): non sono usate.
   Servono gli originali dal telefono del cliente: sede esterna con insegna, ufficio, sala, carro funebre (senza persone in lutto).
 - [ ] Foto (prima scelta: dal cliente, originali ad alta risoluzione): sede esterna con insegna, interni, sala del commiato o casa funeraria, mezzi, staff (con consenso scritto di ogni persona ritratta).
 - [ ] In alternativa: servizio foto dime (facoltativo nel preventivo, mezza giornata, solo luoghi, mezzi e dettagli).
