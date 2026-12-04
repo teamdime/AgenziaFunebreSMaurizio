@@ -32,6 +32,35 @@
     window.matchMedia('(min-width: 1024px)').addEventListener('change', () => setOpen(false));
   }
 
+  /* ---------------------------------------------------------- scorrimento morbido solo per i link interni
+     (non in CSS: così il focus da tastiera arriva subito, senza animazione) */
+  const smooth = window.matchMedia('(prefers-reduced-motion: no-preference)');
+  document.addEventListener('click', (e) => {
+    const a = e.target.closest('a[href^="#"]');
+    if (!a || !smooth.matches || e.defaultPrevented || e.metaKey || e.ctrlKey) return;
+    const target = document.getElementById(a.getAttribute('href').slice(1));
+    if (!target) return;
+    e.preventDefault();
+    target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    history.pushState(null, '', a.getAttribute('href'));
+    if (!target.hasAttribute('tabindex') && !target.matches('a, button, input, textarea, select')) target.setAttribute('tabindex', '-1');
+    target.focus({ preventScroll: true });
+  });
+
+  /* ---------------------------------------------------------- sezione attiva nel menu */
+  const navLinks = $$('.nav a[href^="#"]');
+  if (navLinks.length && 'IntersectionObserver' in window) {
+    const byId = new Map(navLinks.map((a) => [a.getAttribute('href').slice(1), a]));
+    const seen = new Map();
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach((e) => seen.set(e.target.id, e.isIntersecting));
+      const current = [...byId.keys()].filter((id) => seen.get(id)).pop();
+      navLinks.forEach((a) => a.removeAttribute('aria-current'));
+      if (current) byId.get(current).setAttribute('aria-current', 'location');
+    }, { rootMargin: '-45% 0px -50% 0px' });
+    byId.forEach((_, id) => { const el = document.getElementById(id); if (el) io.observe(el); });
+  }
+
   /* ---------------------------------------------------------- mappa caricata solo al clic */
   $$('[data-map]').forEach((box) => {
     const b = $('.map-btn', box);

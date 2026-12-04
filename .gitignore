@@ -5,3 +5,11 @@ dist/
 .taste-skill/
 .impeccable/
 shots/
+
+# Asset pesanti della skill taste (foto stock, oggetti 3D, scene, layout, icone): non servono al sito.
+# Si riscaricano da https://github.com/leonxlnx/taste-skill se occorrono.
+.claude/skills/design-taste-frontend/assets/photos/
+.claude/skills/design-taste-frontend/assets/objects/
+.claude/skills/design-taste-frontend/assets/scenes/
+.claude/skills/design-taste-frontend/assets/layout/
+.claude/skills/design-taste-frontend/assets/icons/

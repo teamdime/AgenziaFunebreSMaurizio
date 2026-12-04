@@ -81,6 +81,7 @@ const ICONS = {
   mail: '<rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/>',
   menu: '<path d="M4 7h16M4 12h16M4 17h16"/>',
   close: '<path d="M18 6 6 18"/><path d="m6 6 12 12"/>',
+  fb: '<path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/>',
   map: '<path d="M14.106 5.553a2 2 0 0 0 1.788 0l3.659-1.83A1 1 0 0 1 21 4.619v12.764a1 1 0 0 1-.553.894l-4.553 2.277a2 2 0 0 1-1.788 0l-4.212-2.106a2 2 0 0 0-1.788 0l-3.659 1.83A1 1 0 0 1 3 19.381V6.618a1 1 0 0 1 .553-.894l4.553-2.277a2 2 0 0 1 1.788 0z"/><path d="M15 5.764v15"/><path d="M9 3.236v15"/>',
 };
 const WA_PATH = 'M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 0 1-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 0 1-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 0 1 2.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0 0 12.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 0 0 5.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 0 0-3.48-8.413Z';
@@ -89,8 +90,17 @@ const icon = (n, cls = 'i') =>
     ? `<svg class="${cls} i-fill" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="${WA_PATH}"/></svg>`
     : `<svg class="${cls}" viewBox="0 0 24 24" aria-hidden="true" focusable="false">${ICONS[n]}</svg>`;
 
-const img = (f, sizes = '100vw', eager = false) =>
-  `<img src="/assets/img/${esc(f.file)}.webp" width="${f.w}" height="${f.h}" alt="${esc(f.alt)}" sizes="${sizes}" ${eager ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async">`;
+const img = (f, sizes = '100vw', eager = false) => {
+  const src = f.larghezze ? `/assets/img/${esc(f.file)}-${f.larghezze.at(-1)}.webp` : `/assets/img/${esc(f.file)}.webp`;
+  const srcset = f.larghezze ? ` srcset="${f.larghezze.map((w) => `/assets/img/${esc(f.file)}-${w}.webp ${w}w`).join(', ')}"` : '';
+  return `<img src="${src}"${srcset} width="${f.w}" height="${f.h}" alt="${esc(f.alt)}" sizes="${sizes}" ${eager ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async">`;
+};
+// Crediti delle foto con licenza (una riga nel piè di pagina).
+const crediti = () => {
+  const list = Object.values(foto).filter((f) => f && f.credito);
+  if (!list.length) return '';
+  return `<p class="foot-credits">Foto: ${list.map((f) => `<a href="${esc(f.credito.fonte)}" rel="noopener">${esc(f.credito.autore)}</a>, Wikimedia Commons, <a href="${esc(f.credito.licenzaUrl)}" rel="noopener license">${esc(f.credito.licenza)}</a>`).join('; ')}</p>`;
+};
 
 // ------------------------------------------------------------------ pezzi comuni
 const wordmark = (tag = 'span') => `<${tag} class="wordmark"><span class="wm-1">${esc(agenzia.marchio.riga1)}</span><span class="wm-2">${esc(agenzia.marchio.riga2)}</span></${tag}>`;
@@ -151,17 +161,18 @@ function footer() {
         <p class="foot-tag">Onoranze funebri a ${esc(agenzia.citta)}</p>
       </div>
       <div>
-        <h2 class="foot-h">Telefono</h2>
+        <p class="foot-h">Telefono</p>
         <p><a class="foot-tel tnum" href="${tel}">${T(agenzia.telefono)}</a></p>
         ${availLine() ? `<p class="foot-muted">${availLine()}</p>` : ''}
       </div>
       <div>
-        <h2 class="foot-h">Sede</h2>
+        <p class="foot-h">Sede</p>
         <p>${fmtAddr(sede.indirizzo)}</p>
       </div>
     </div>
     <div class="foot-legal">
       <p>${legalBits.join('<span class="sep" aria-hidden="true"> · </span>')}</p>
+      ${crediti()}
       <p class="foot-links">
         <a href="/privacy/">Privacy</a><span class="sep" aria-hidden="true"> · </span><a href="/cookie/">Cookie</a><span class="sep" aria-hidden="true"> · </span><span>Sito realizzato da <a href="https://dimelabs.it" rel="noopener">dime</a></span>
       </p>
@@ -218,6 +229,7 @@ function jsonLd() {
   if (BASE) { o.url = BASE + '/'; o.image = abs('/og.jpg'); }
   if (has(agenzia.telefono)) o.telephone = intl(agenzia.telefono);
   if (has(agenzia.email)) o.email = agenzia.email;
+  if (agenzia.facebook) o.sameAs = [agenzia.facebook];
   if (has(agenzia.legale.ragioneSociale)) o.legalName = agenzia.legale.ragioneSociale;
   if (has(agenzia.legale.piva)) o.vatID = 'IT' + digits(agenzia.legale.piva).replace(/^\+?(IT)?/i, '');
   if (has(sede.indirizzo) && typeof sede.indirizzo === 'object') {
@@ -233,9 +245,9 @@ function jsonLd() {
 function secApertura() {
   const g = guida.passi;
   return `
-<section class="hero" id="inizio" aria-labelledby="titolo">
-  <div class="wrap hero-grid">
-    <div class="hero-main" data-enter>
+<section class="hero" id="inizio" aria-labelledby="titolo" data-enter>
+  <div class="wrap hero-grid split split-wide-left">
+    <div class="hero-main">
       <h1 id="titolo"><span class="h1-name">${esc(agenzia.nome)}</span> <span class="h1-place">Onoranze funebri a ${esc(agenzia.citta)}</span></h1>
       <p class="hero-lead">Vi siamo accanto, dal primo momento.</p>
       <div class="hero-phone">
@@ -247,8 +259,8 @@ function secApertura() {
         <a class="btn btn-secondary btn-lg" href="${waHref()}" target="_blank" rel="noopener">${icon('wa')}Scrivi su WhatsApp</a>
       </div>
     </div>
-    <aside class="hero-aside" aria-labelledby="subito" data-enter>
-      <h2 id="subito" class="aside-h">Se è appena successo</h2>
+    <aside class="hero-aside" aria-labelledby="subito">
+      <p id="subito" class="aside-h">Se è appena successo</p>
       <ol class="quick" role="list">
         <li>Chiamate il medico curante o, di notte e nei festivi, la guardia medica.</li>
         <li>Telefonateci: veniamo noi da voi, a casa o in ospedale.</li>
@@ -275,7 +287,8 @@ function secChiSiamo() {
       <h2 id="h-chi">Chi siamo</h2>
       <p class="sec-lead">Seguiamo riti religiosi, civili e di altre confessioni con la stessa cura.</p>
     </div>
-    <div class="about-grid">
+    ${foto.territorio ? `<figure class="band-photo">${foto.territorio.mobile ? `<picture><source media="(max-width: 599.98px)" srcset="/assets/img/${esc(foto.territorio.mobile)}.webp" width="800" height="600">${img(foto.territorio, '(min-width: 1248px) 1200px, calc(100vw - 40px)')}</picture>` : img(foto.territorio, '(min-width: 1248px) 1200px, calc(100vw - 40px)')}</figure>` : ''}
+    <div class="about-grid split">
       <div class="about-story">
         ${chiSiamo.storia.map((p) => `<p>${T(p)}</p>`).join('\n        ')}
         <h3 class="sub-h">Le persone</h3>
@@ -338,7 +351,7 @@ function secCosaFare() {
         </li>`;
   return `
 <section class="sec sec-tint" id="cosa-fare" aria-labelledby="h-guida">
-  <div class="wrap guide-grid">
+  <div class="wrap guide-grid split">
     <div class="guide-side">
       <h2 id="h-guida">Cosa fare in caso di decesso</h2>
       <p class="sec-lead">${esc(guida.intro)}</p>
@@ -364,18 +377,18 @@ function secDoveSiamo() {
   const sedeHtml = (s, i) => {
     const ok = has(s.indirizzo);
     return `
-      <div class="place">
+      <div class="place split">
         <div class="place-info">
           <h3 class="place-h">${T(s.nome)}</h3>
           <p class="place-addr">${icon('pin')}<span>${fmtAddr(s.indirizzo)}</span></p>
           <h4 class="mini-h">Orari dell’ufficio</h4>
           ${orariHtml(s.orari)}
           ${reperibile === true ? '<p class="place-note">Al telefono rispondiamo 24 ore su 24, anche fuori orario.</p>' : ''}
+          ${s.foto ? `<figure class="place-photo">${img(s.foto, '(min-width: 960px) 480px, 100vw')}</figure>` : ''}
           <p class="place-actions">
             ${ok ? `<a class="btn btn-secondary" href="${mapsDir(s.indirizzo)}" target="_blank" rel="noopener">${icon('out')}Indicazioni stradali</a>` : `<span class="btn btn-secondary is-disabled" aria-disabled="true">${icon('out')}Indicazioni stradali</span>`}
           </p>
         </div>
-        ${s.foto ? `<figure class="place-photo">${img(s.foto, '(min-width: 900px) 560px, 100vw')}</figure>` : ''}
         <div class="map" ${ok ? `data-map="${esc(mapsEmbed(s.indirizzo))}" data-map-title="Mappa: ${esc(addrQuery(s.indirizzo))}"` : ''}>
           <div class="map-ph">
             ${icon('map', 'i map-i')}
@@ -413,7 +426,7 @@ function secContatti() {
           </div>`;
   return `
 <section class="sec sec-alt" id="contatti" aria-labelledby="h-contatti">
-  <div class="wrap contact-grid">
+  <div class="wrap contact-grid split">
     <div class="contact-info">
       <h2 id="h-contatti">Contatti</h2>
       <p class="sec-lead">Per un servizio o per una semplice informazione, chiamateci o scriveteci.</p>
@@ -421,6 +434,7 @@ function secContatti() {
         ${row('Telefono', 'phone', T(agenzia.telefono), tel, availLine() ? `<span class="c-sub">${availLine()}</span>` : '')}
         ${row('WhatsApp', 'wa', T(agenzia.whatsapp), waHref(), '', true)}
         ${row('Email', 'mail', T(agenzia.email), mailHref)}
+        ${agenzia.facebook ? row('Facebook', 'fb', 'Pagina Facebook dell’agenzia', agenzia.facebook, '', true) : ''}
       </dl>
     </div>
     <form class="form" data-form novalidate
@@ -602,18 +616,15 @@ const md = `# Da completare · Agenzia Funebre San Maurizio
 
 Stato: **${pending.length} dati da confermare**, **${verifiche.length} testi da verificare**.${pending.length ? ' Il sito non si fa indicizzare da Google finché l’elenco non è vuoto.' : ''}
 
-## 1. Domanda principale, prima di tutto
+## 1. Pagina Facebook e fonti
 
-Online esiste una **"San Maurizio Onoranze Funebri" a Marsciano (PG)**, non a Spoleto:
-
-- Facebook: https://www.facebook.com/agenziafunebre1/ (giovane agenzia del territorio marscianese)
-- Cylex: Via Giovanni XXIII 26, 06055 Marsciano; lunedì 9:30–12:00 e 16:30–19:00
-
-- [ ] È la stessa agenzia?
-- [ ] Ha una sede a Spoleto, sta aprendo a Spoleto, o lavora su Spoleto da Marsciano?
-- [ ] Città principale del sito (oggi: **${agenzia.citta}**, in \`agenzia.citta\`): titolo, SEO e testi cambiano di conseguenza.
-
-Nessun dato di Marsciano è stato usato nel sito finché non arriva la conferma.
+- Pagina Facebook dell'agenzia (indicata dal titolare di dime): ${agenzia.facebook || '—'}
+  La pagina è visibile solo con accesso a Facebook e non è ancora indicizzata dai motori di ricerca: da lì non è stato possibile
+  leggere automaticamente telefono, indirizzo, servizi, foto o logo. Servono gli screenshot della sezione "Informazioni",
+  il logo / foto profilo in originale e le foto da usare (con permesso del cliente).
+- La pagina "San Maurizio" di **Marsciano** (facebook.com/agenziafunebre1, Via Giovanni XXIII 26 su Cylex) è una pagina diversa:
+  nessun suo dato è usato nel sito.
+- [ ] Confermare che l'agenzia di Marsciano non c'entra (o se è la stessa società con una sede a Spoleto).
 
 ## 2. Dati che compaiono sul sito
 

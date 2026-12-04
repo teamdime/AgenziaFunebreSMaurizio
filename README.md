@@ -88,14 +88,26 @@ La funzione è `api/contatto.js`. Senza le variabili risponde 503 e il sito most
 
 ## Foto
 
-Nessuna foto al momento: il design è tipografico e funziona così. Gli spazi sono già previsti:
+Oggi c'è una sola foto, di territorio: **Spoleto vista dalla Rocca** (Anna Nicoletta Menzella, Wikimedia Commons,
+CC BY-SA 4.0), in "Chi siamo", con ritaglio 4:3 dedicato al telefono (`foto.territorio.mobile`). Il credito compare nel
+piè di pagina, la licenza è registrata in `assets/img/LICENZE.md`. Nessuna foto presa da Facebook o da altre agenzie.
+
+Spazi già previsti per le foto del cliente:
 
 - `foto.apertura`: foto larga sotto l'apertura
 - `sedi[].foto`: foto della sede accanto alla mappa
-- `chiSiamo.persone[].foto`: ritratti dello staff
+- `chiSiamo.persone[].foto`: ritratti dello staff (con consenso scritto)
 
-Formato: `{ file: 'sede-esterno', alt: 'Ingresso della sede con l’insegna', w: 1600, h: 1200 }`, file in `assets/img/sede-esterno.webp`.
-Ottimizzare in WebP (es. `cwebp -q 78 -resize 1600 0 originale.jpg -o assets/img/sede-esterno.webp`) e registrare la licenza in `assets/img/LICENZE.md`.
+Formato: `{ file: 'sede-esterno', alt: 'Ingresso della sede con l’insegna', w: 1600, h: 1200, larghezze: [800, 1600] }`,
+file in `assets/img/sede-esterno-800.webp` e `-1600.webp` (o un solo `sede-esterno.webp` senza `larghezze`).
+Ottimizzare in WebP (es. `cwebp -q 78 -resize 1600 0 originale.jpg -o assets/img/sede-esterno-1600.webp`) e registrare
+la licenza in `assets/img/LICENZE.md`. Per una foto con autore esterno aggiungere `credito: { autore, licenza, licenzaUrl, fonte }`.
+
+## Pagina Facebook
+
+L'agenzia ha una pagina Facebook (link in `agenzia.facebook`, mostrato nei Contatti e nei dati strutturati).
+La pagina si apre solo con accesso a Facebook: telefono, indirizzo, servizi, logo e foto vanno presi da lì **a mano**
+(screenshot della sezione Informazioni, logo in originale) e inseriti in `src/data.mjs`. Vedi `DA-COMPLETARE.md`.
 
 ## Moduli facoltativi (non attivati)
 
@@ -110,8 +122,27 @@ Ottimizzare in WebP (es. `cwebp -q 78 -resize 1600 0 originale.jpg -o assets/img
 
 ## Design
 
-Costruito con le skill di design di dime (in `teamdime/teamdancespoleto/.claude/skills/`): taste-skill (anti-slop: copy-lint 0 FAIL, 0 WARN),
-impeccable (craft floor), baseline-ui, ui-ux-pro-max, Vercel Web Interface Guidelines, fixing-accessibility, fixing-metadata.
+Skill di design installate nel progetto (`.claude/skills/`, gli asset pesanti di taste-skill sono esclusi da git):
 
-Controlli alla consegna: axe (WCAG 2.1 AA + best practice) senza errori su home, privacy e cookie a 390 e 1440 px;
-Lighthouse telefono con dati di prova: prestazioni 100, accessibilità 100, best practice 100 (SEO basso solo per il `noindex` voluto finché mancano i dati).
+| Skill | Fonte |
+|---|---|
+| impeccable | [pbakaus/impeccable](https://github.com/pbakaus/impeccable) |
+| design-taste-frontend (taste-skill) | [leonxlnx/taste-skill](https://github.com/leonxlnx/taste-skill) |
+| ui-ux-pro-max | [nextlevelbuilder/ui-ux-pro-max-skill](https://github.com/nextlevelbuilder/ui-ux-pro-max-skill) |
+| vercel-web-interface-guidelines | [vercel.com/design/guidelines](https://vercel.com/design/guidelines) |
+| baseline-ui, fixing-accessibility, fixing-metadata, fixing-motion-performance, improve-ui | [ibelick/ui-skills](https://github.com/ibelick/ui-skills) |
+
+`PRODUCT.md` è il contesto prodotto per impeccable (scritto dal brief, da rivedere con il cliente).
+
+Controlli alla consegna (con dati di prova, mai committati):
+
+- axe (WCAG 2.1 AA + best practice): nessun errore su home, privacy e cookie a 390 e 1440 px.
+- Lighthouse telefono: prestazioni 100, accessibilità 100, best practice 100; SEO basso solo per il `noindex` voluto
+  finché mancano i dati. Pagina di circa 245 KB, nessuna richiesta esterna al caricamento.
+- impeccable detect: nessun problema di contrasto; restano il fondo avorio (scelto dal brief) e due falsi positivi
+  di "padding" sulle sezioni a tutta larghezza.
+- taste-skill consistency: risolti allineamenti di colonna, foto ingrandita su telefono, focus nascosto, pulsante
+  Chiama assente dalla barra su tablet, buco nei Contatti su tablet. Le regole che restano aperte vanno contro il brief
+  e sono lasciate così di proposito: sezioni alte quanto il contenuto e non "uno schermo ciascuna" (guida lunga),
+  una foto per sezione (niente foto stock, si aspettano quelle del cliente), animazione di ingresso (movimento minimo),
+  wordmark su due righe, dati legali e indirizzo nel piè di pagina (obbligatori), segnaposto (finché mancano i dati).

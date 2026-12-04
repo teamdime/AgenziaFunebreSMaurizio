@@ -27,8 +27,8 @@ export const agenzia = {
   // Wordmark nell'intestazione: due righe, nessun simbolo.
   marchio: { riga1: 'San Maurizio', riga2: 'Agenzia Funebre' },
 
-  // Città principale del sito: titolo, SEO, testi. Vedi DA-COMPLETARE.md, punto 1
-  // (online esiste una "San Maurizio Onoranze Funebri" a Marsciano).
+  // Città principale del sito: titolo, SEO, testi.
+  // La pagina "San Maurizio" di Marsciano (facebook.com/agenziafunebre1) è una pagina diversa: i suoi dati non sono usati.
   citta: 'Spoleto',
   provincia: 'PG',
 
@@ -47,6 +47,9 @@ export const agenzia = {
   whatsapp: tbc('numero WhatsApp'),
 
   email: tbc('indirizzo email'),
+
+  // Pagina Facebook dell'agenzia (confermata dal titolare di dime).
+  facebook: 'https://www.facebook.com/p/Agenzia-Funebre-San-Maurizio-Spoleto-61595429399300/',
 
   // Dati obbligatori nel piè di pagina.
   legale: {
@@ -284,8 +287,24 @@ export const modulo = {
 //  null = la foto non c'è e lo spazio non compare.
 // ----------------------------------------------------------------------------
 export const foto = {
-  // Foto larga sotto l'apertura (sede, paesaggio di Spoleto): { file, alt, w, h }
+  // Foto larga sotto l'apertura (es. la sede con l'insegna): { file, alt, w, h }
   apertura: null,
+  // Foto del territorio nella sezione "Chi siamo". File: assets/img/<file>-<larghezza>.webp
+  // Licenza e autore in assets/img/LICENZE.md; il credito compare nel piè di pagina.
+  territorio: {
+    file: 'spoleto-veduta',
+    larghezze: [800, 1280, 1600],
+    mobile: 'spoleto-veduta-m-800', // ritaglio 4:3 per il telefono
+    w: 1600,
+    h: 700,
+    alt: 'Spoleto vista dalla Rocca: i tetti del centro storico, le colline coperte di ulivi e i monti sullo sfondo',
+    credito: {
+      autore: 'Anna Nicoletta Menzella',
+      licenza: 'CC BY-SA 4.0',
+      licenzaUrl: 'https://creativecommons.org/licenses/by-sa/4.0/deed.it',
+      fonte: 'https://commons.wikimedia.org/wiki/File:Spoleto_veduta_dalla_Rocca.jpg',
+    },
+  },
 };
 
 // ----------------------------------------------------------------------------

@@ -4,7 +4,7 @@ Ogni file che entra in `assets/img/` va registrato qui **prima** di usarlo nel s
 
 ## Foto
 
-Nessuna foto al momento. Ordine di preferenza (vedi brief):
+Ordine di preferenza (vedi brief):
 
 1. Foto del cliente (sede, interni, sala del commiato, mezzi, staff con consenso scritto).
 2. Servizio foto dime (modulo facoltativo).
@@ -16,7 +16,9 @@ foto di funerali reali o di persone in lutto.
 
 | File | Soggetto | Autore / fonte | Licenza | Link alla licenza | Data verifica | Consenso persone |
 |---|---|---|---|---|---|---|
-| | | | | | | |
+| `spoleto-veduta-{800,1280,1600}.webp`, `spoleto-veduta-m-800.webp` | Spoleto vista dalla Rocca (tetti, colline, monti; nessuna persona riconoscibile) | Anna Nicoletta Menzella, [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Spoleto_veduta_dalla_Rocca.jpg) | CC BY-SA 4.0 (uso commerciale consentito con attribuzione; le versioni ritagliate restano CC BY-SA 4.0) | [creativecommons.org/licenses/by-sa/4.0](https://creativecommons.org/licenses/by-sa/4.0/deed.it) | 4 dicembre 2026 (licenza dalla ricerca su Commons) | non serve |
+
+Modifiche: ritaglio 16:7 (e 4:3 per il telefono) e conversione in WebP. Credito nel piè di pagina del sito.
 
 ## Caratteri (in `assets/fonts/`)
 

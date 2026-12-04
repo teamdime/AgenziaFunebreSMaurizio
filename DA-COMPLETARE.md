@@ -6,18 +6,15 @@
 
 Stato: **30 dati da confermare**, **2 testi da verificare**. Il sito non si fa indicizzare da Google finché l’elenco non è vuoto.
 
-## 1. Domanda principale, prima di tutto
+## 1. Pagina Facebook e fonti
 
-Online esiste una **"San Maurizio Onoranze Funebri" a Marsciano (PG)**, non a Spoleto:
-
-- Facebook: https://www.facebook.com/agenziafunebre1/ (giovane agenzia del territorio marscianese)
-- Cylex: Via Giovanni XXIII 26, 06055 Marsciano; lunedì 9:30–12:00 e 16:30–19:00
-
-- [ ] È la stessa agenzia?
-- [ ] Ha una sede a Spoleto, sta aprendo a Spoleto, o lavora su Spoleto da Marsciano?
-- [ ] Città principale del sito (oggi: **Spoleto**, in `agenzia.citta`): titolo, SEO e testi cambiano di conseguenza.
-
-Nessun dato di Marsciano è stato usato nel sito finché non arriva la conferma.
+- Pagina Facebook dell'agenzia (indicata dal titolare di dime): https://www.facebook.com/p/Agenzia-Funebre-San-Maurizio-Spoleto-61595429399300/
+  La pagina è visibile solo con accesso a Facebook e non è ancora indicizzata dai motori di ricerca: da lì non è stato possibile
+  leggere automaticamente telefono, indirizzo, servizi, foto o logo. Servono gli screenshot della sezione "Informazioni",
+  il logo / foto profilo in originale e le foto da usare (con permesso del cliente).
+- La pagina "San Maurizio" di **Marsciano** (facebook.com/agenziafunebre1, Via Giovanni XXIII 26 su Cylex) è una pagina diversa:
+  nessun suo dato è usato nel sito.
+- [ ] Confermare che l'agenzia di Marsciano non c'entra (o se è la stessa società con una sede a Spoleto).
 
 ## 2. Dati che compaiono sul sito
 
