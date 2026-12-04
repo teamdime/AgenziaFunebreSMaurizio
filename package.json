@@ -1,0 +1,12 @@
+{
+  "name": "agenzia-funebre-san-maurizio",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "build": "node build.mjs",
+    "build:definitivo": "node build.mjs --definitivo",
+    "preview": "node build.mjs && python3 -m http.server 4173 -d dist",
+    "immagini": "node scripts/genera-icone.mjs"
+  }
+}
