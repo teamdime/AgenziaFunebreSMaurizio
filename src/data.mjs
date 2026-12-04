@@ -317,6 +317,11 @@ export const modulo = {
   invio: 'whatsapp',
 };
 
+// Mappa di Google Maps nella sezione "Dove siamo".
+//   'subito' = visibile da sola quando si arriva alla sezione (Google può impostare i suoi cookie)
+//   'al-clic' = compare solo dopo il pulsante "Mostra la mappa" (nessun dato a Google senza clic)
+export const mappa = { caricamento: 'subito' };
+
 // ----------------------------------------------------------------------------
 //  Foto (modulo facoltativo "versione con foto professionali")
 //  File in assets/img/, in WebP, senza estensione qui. Licenze in assets/img/LICENZE.md.

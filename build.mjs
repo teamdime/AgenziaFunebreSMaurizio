@@ -11,6 +11,7 @@ import * as data from './src/data.mjs';
 
 const { agenzia, sedi, casaFuneraria, zone, chiSiamo, servizi, guida, modulo, foto, moduli, pagine } = data;
 const daVerificare = data.daVerificare || [];
+const MAPPA_SUBITO = (data.mappa && data.mappa.caricamento) !== 'al-clic';
 
 const ROOT = dirname(fileURLToPath(import.meta.url));
 const OUT = join(ROOT, 'dist');
@@ -71,7 +72,7 @@ const mailHref = has(agenzia.email) ? `mailto:${agenzia.email}` : '';
 const fmtAddr = (a) => (isTbc(a) ? T(a) : typeof a === 'string' ? esc(a) : `${esc(a.via)}, ${a.localita ? `${esc(a.localita)}, ` : ''}${esc(a.cap)} ${esc(a.comune)}${a.provincia ? ` (${esc(a.provincia)})` : ''}`);
 const addrQuery = (a) => (typeof a === 'string' ? a : `${a.via}, ${a.localita ? a.localita + ', ' : ''}${a.cap} ${a.comune} ${a.provincia || ''}`.trim());
 const mapsDir = (a) => `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${agenzia.nome}, ${addrQuery(a)}`)}`;
-const mapsEmbed = (a) => `https://www.google.com/maps?q=${encodeURIComponent(addrQuery(a))}&output=embed`;
+const mapsEmbed = (a) => `https://www.google.com/maps?q=${encodeURIComponent(addrQuery(a))}&z=16&hl=it&output=embed`;
 const reperibile = agenzia.reperibilita24h;
 
 // ------------------------------------------------------------------ icone (tracciati Lucide, licenza ISC; WhatsApp: Simple Icons, CC0)
@@ -394,13 +395,15 @@ function secDoveSiamo() {
             ${ok ? `<a class="btn btn-secondary" href="${mapsDir(s.indirizzo)}" target="_blank" rel="noopener">${icon('out')}Indicazioni stradali</a>` : `<span class="btn btn-secondary is-disabled" aria-disabled="true">${icon('out')}Indicazioni stradali</span>`}
           </p>
         </div>
-        <div class="map" ${ok ? `data-map="${esc(mapsEmbed(s.indirizzo))}" data-map-title="Mappa: ${esc(addrQuery(s.indirizzo))}"` : ''}>
+        ${ok && MAPPA_SUBITO ? `<div class="map map-live">
+          <iframe src="${esc(mapsEmbed(s.indirizzo))}" title="Mappa: ${esc(addrQuery(s.indirizzo))}" loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe>
+        </div>` : `<div class="map" ${ok ? `data-map="${esc(mapsEmbed(s.indirizzo))}" data-map-title="Mappa: ${esc(addrQuery(s.indirizzo))}"` : ''}>
           <div class="map-ph">
             ${icon('map', 'i map-i')}
             <p>${ok ? 'La mappa viene caricata da Google Maps solo quando premete il pulsante.' : tbcSpan('la mappa compare quando l’indirizzo è confermato')}</p>
             <button class="btn btn-secondary map-btn" type="button" ${ok ? '' : 'disabled'} id="map-btn-${i}">Mostra la mappa</button>
           </div>
-        </div>
+        </div>`}
       </div>`;
   };
   let cf = '';
@@ -537,7 +540,7 @@ const privacyBody = `
       <li>Vercel Inc., che ospita il sito.</li>
       <li>WhatsApp (Meta Platforms Ireland Ltd.), se scegliete di scriverci su WhatsApp.</li>
       <li>Il vostro e il nostro fornitore di posta elettronica, se ci scrivete per email.</li>
-      <li>Google Ireland Ltd., solo se scegliete di aprire la mappa (vedi la <a href="/cookie/">pagina sui cookie</a>).</li>
+      <li>Google Ireland Ltd., ${MAPPA_SUBITO ? 'per la mappa di Google Maps nella sezione "Dove siamo"' : 'solo se scegliete di aprire la mappa'} (vedi la <a href="/cookie/">pagina sui cookie</a>).</li>
     </ul>
     <p>Alcuni di questi fornitori possono trattare dati fuori dall’Unione europea, con le garanzie previste dal GDPR (decisione di adeguatezza UE-USA o clausole contrattuali standard).</p>
 
@@ -551,11 +554,11 @@ const cookieBody = `
   <div class="wrap prose">
     <h1>Cookie</h1>
     <p class="legal-date">Ultimo aggiornamento: ${esc(pagine.privacyAggiornata)}</p>
-    <p>Questo sito non usa cookie: né tecnici, né di statistica, né di profilazione. Per questo non vi chiediamo il consenso all’apertura della pagina.</p>
+    <p>Questo sito non imposta cookie propri: né tecnici, né di statistica, né di profilazione.${MAPPA_SUBITO ? ' L’unico contenuto di terze parti è la mappa di Google Maps, descritta qui sotto.' : ' Per questo non vi chiediamo il consenso all’apertura della pagina.'}</p>
     <p>I caratteri tipografici e tutti i file del sito sono ospitati sul nostro stesso dominio: aprendo il sito non contattate server di terze parti.</p>
 
     <h2>La mappa</h2>
-    <p>Nella sezione "Dove siamo" la mappa di Google Maps non viene caricata in automatico. Compare solo se premete il pulsante "Mostra la mappa". Da quel momento Google può impostare cookie e ricevere il vostro indirizzo IP, secondo la <a href="https://policies.google.com/privacy?hl=it" rel="noopener">privacy di Google</a>. Se non premete il pulsante, nessun dato arriva a Google.</p>
+    ${MAPPA_SUBITO ? `<p>Nella sezione "Dove siamo" c’è una mappa di Google Maps, che si carica quando arrivate a quella parte della pagina. Da quel momento Google riceve il vostro indirizzo IP e può impostare i suoi cookie, secondo la <a href="https://policies.google.com/privacy?hl=it" rel="noopener">privacy di Google</a> e la sua <a href="https://policies.google.com/technologies/cookies?hl=it" rel="noopener">pagina sui cookie</a>. Potete bloccare o cancellare questi cookie dalle impostazioni del vostro browser.</p>` : `<p>Nella sezione "Dove siamo" la mappa di Google Maps non viene caricata in automatico. Compare solo se premete il pulsante "Mostra la mappa". Da quel momento Google può impostare cookie e ricevere il vostro indirizzo IP, secondo la <a href="https://policies.google.com/privacy?hl=it" rel="noopener">privacy di Google</a>. Se non premete il pulsante, nessun dato arriva a Google.</p>`}
 
     <h2>WhatsApp, telefono, email e indicazioni stradali</h2>
     <p>I pulsanti per scriverci su WhatsApp, per chiamarci, per scriverci un’email o per le indicazioni stradali aprono app e siti esterni (WhatsApp, il telefono, la posta, Google Maps) solo quando li premete. Da quel momento valgono le regole sulla privacy di quei servizi.</p>
@@ -590,7 +593,7 @@ const write = (rel, content) => { const f = join(OUT, rel); mkdirSync(dirname(f)
 
 write('index.html', page({ title: TITLE, description: DESCRIPTION, path: '/', home: true, jsonld: jsonLd(), body: SEZIONI.map((s) => s()).join('\n') }));
 write('privacy/index.html', page({ title: `Privacy · ${agenzia.nome}`, description: `Informativa sulla privacy del sito ${agenzia.nome}.`, path: '/privacy/', body: privacyBody }));
-write('cookie/index.html', page({ title: `Cookie · ${agenzia.nome}`, description: `Il sito ${agenzia.nome} non usa cookie. Come funzionano mappa e pulsanti esterni.`, path: '/cookie/', body: cookieBody }));
+write('cookie/index.html', page({ title: `Cookie · ${agenzia.nome}`, description: `Il sito ${agenzia.nome} non imposta cookie propri. Come funzionano la mappa di Google e i pulsanti esterni.`, path: '/cookie/', body: cookieBody }));
 write('404.html', page({ title: `Pagina non trovata · ${agenzia.nome}`, description: DESCRIPTION, path: '/404.html', noindex: true, body: notFoundBody }));
 
 cpSync(join(ROOT, 'assets'), join(OUT, 'assets'), { recursive: true, filter: (s) => !s.endsWith('.md') });
@@ -641,7 +644,9 @@ ${groups.map((g) => `### ${g}\n\n${pending.filter((p) => p.group === g).map((p) 
 
 ${verifiche.map((v) => `- [ ] ${v}`).join('\n') || 'Tutti i testi sono stati verificati.'}
 - [ ] Testi "Chi siamo" (storia e "Come lavoriamo"): da rivedere nel giro di modifiche. La frase di apertura ("${agenzia.motto}") viene da un post dell'agenzia.
-- [ ] Informativa privacy e pagina cookie: far rileggere al consulente del cliente.
+- [ ] Informativa privacy e pagina cookie: far rileggere al consulente del cliente.${MAPPA_SUBITO ? `
+- [ ] Mappa di Google Maps visibile senza clic (richiesta di dime): Google può impostare cookie propri senza un banner di consenso.
+  Far valutare al consulente. Per tornare alla mappa solo al clic: in src/data.mjs mappa.caricamento = 'al-clic'.` : ''}
 
 ## 4. Materiali da ricevere
 

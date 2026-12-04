@@ -60,6 +60,8 @@ Stato: **16 dati da confermare**, **5 testi da verificare**. Il sito non si fa i
 - [ ] Indirizzo: i post scrivono "Corso Flaminio, 132" e una volta "Corso Flaminio, 132 156". Confermare il numero civico. Poi togliere la riga da daVerificare in src/data.mjs.
 - [ ] Testi "Chi siamo" (storia e "Come lavoriamo"): da rivedere nel giro di modifiche. La frase di apertura ("Un ultimo saluto, secondo i vostri desideri.") viene da un post dell'agenzia.
 - [ ] Informativa privacy e pagina cookie: far rileggere al consulente del cliente.
+- [ ] Mappa di Google Maps visibile senza clic (richiesta di dime): Google può impostare cookie propri senza un banner di consenso.
+  Far valutare al consulente. Per tornare alla mappa solo al clic: in src/data.mjs mappa.caricamento = 'al-clic'.
 
 ## 4. Materiali da ricevere
 
