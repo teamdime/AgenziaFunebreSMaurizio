@@ -38,19 +38,22 @@ confessioni sullo stesso piano. Contratto: pacchetto Start di dime (1 pagina fin
 - Pulsanti Chiama e WhatsApp; Chiama fisso in basso sul telefono.
 - Modulo "Richiesta di informazioni" che apre WhatsApp o email (Resend facoltativo). Nessun invio simulato.
 - Moduli facoltativi non attivati: Avvisi e necrologi, foto professionali.
-- Non confermati (da non inventare): telefono, reperibilità 24h, WhatsApp, email, indirizzo e orari, dati legali, storia,
-  persone, servizi effettivi, casa funeraria, zone, dominio, logo e colori.
+- Confermati dalla pagina Facebook: telefono 333 587 6113, sede in Corso Flaminio 132 (San Giacomo di Spoleto),
+  reperibilità 24 ore su 24, servizi principali, apertura a novembre 2026, logo.
+- Non confermati (da non inventare): email, orari d'ufficio, dati legali, persone, sala del commiato, dominio;
+  da verificare: WhatsApp sullo stesso numero, zone servite, numero civico.
 
 ## Brand Commitments
 
-- Nome: Agenzia Funebre San Maurizio. Nessun logo confermato: wordmark tipografico, nessun simbolo religioso inventato.
+- Nome: Agenzia Funebre San Maurizio. Logo del cliente: scritta "San Maurizio" e ramo d'olivo, oro su nero; sul sito in
+  bronzo e oro su avorio. Nessun simbolo religioso.
 - Voce: sobria, calda, rispettosa, frasi brevi, seconda persona plurale ("vi accompagniamo"). Niente linguaggio commerciale,
   nessun punto esclamativo, nessuna emoji, nessun prezzo.
 - Mondo visivo: luminoso, non cupo. Niente nero pieno, croci, colombe, fumi o candele.
 
 ## Evidence on Hand
 
-- Nessuna foto del cliente, nessun logo, nessuna recensione: non vanno fabbricati.
+- Logo del cliente (dalla foto profilo). Nessuna foto del cliente in alta risoluzione, nessuna recensione (0 su Facebook): non vanno fabbricate.
 - Foto di paesaggio umbro solo con licenza commerciale verificata, registrata in `assets/img/LICENZE.md`.
 
 ## Product Principles

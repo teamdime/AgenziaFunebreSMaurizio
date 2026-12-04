@@ -20,6 +20,13 @@ foto di funerali reali o di persone in lutto.
 
 Modifiche: ritaglio 16:7 (e 4:3 per il telefono) e conversione in WebP. Credito nel piè di pagina del sito.
 
+## Logo (in `assets/img/logo/`)
+
+- `san-maurizio.svg` (logo intero), `san-maurizio-scritta.svg` (solo scritta), `ramo.svg` (solo ramo), favicon con la "S":
+  **logo dell'Agenzia Funebre San Maurizio**, proprietà del cliente. Ricavato dalla foto profilo della pagina Facebook
+  dell'agenzia (fornita da dime il 4 dicembre 2026), vettorializzato con potrace e ricolorato in bronzo (#6E5120) e oro (#B8892E)
+  per il fondo chiaro del sito. Da sostituire con il file originale appena il cliente lo invia.
+
 ## Caratteri (in `assets/fonts/`)
 
 - Cormorant Garamond, The Cormorant Project Authors, SIL Open Font License 1.1 (`assets/fonts/OFL-Cormorant-Garamond.txt`)

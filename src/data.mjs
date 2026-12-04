@@ -24,11 +24,14 @@ export const tbc = (label) => ({ tbc: label });
 // ----------------------------------------------------------------------------
 export const agenzia = {
   nome: 'Agenzia Funebre San Maurizio',
-  // Wordmark nell'intestazione: due righe, nessun simbolo.
-  marchio: { riga1: 'San Maurizio', riga2: 'Agenzia Funebre' },
+  // Marchio: logo del cliente (dal profilo Facebook, vettorializzato in assets/img/logo/) + riga sotto.
+  marchio: { riga1: 'San Maurizio', riga2: 'Agenzia Funebre · Spoleto' },
+  // Frase di apertura (dai post dell'agenzia).
+  motto: 'Un ultimo saluto, secondo i vostri desideri.',
 
   // Città principale del sito: titolo, SEO, testi.
-  // La pagina "San Maurizio" di Marsciano (facebook.com/agenziafunebre1) è una pagina diversa: i suoi dati non sono usati.
+  // Fonte dei dati: pagina Facebook "Agenzia Funebre San Maurizio Spoleto" (screenshot del 4 dicembre 2026).
+  // La pagina "San Maurizio" di Marsciano (facebook.com/agenziafunebre1) è diversa: i suoi dati non sono usati.
   citta: 'Spoleto',
   provincia: 'PG',
 
@@ -37,14 +40,14 @@ export const agenzia = {
 
   // Numero principale: compare in apertura, nel pulsante fisso sul telefono e nei contatti.
   // Scrivetelo come va letto ('0743 123456' o '333 1234567'): il link tel: si genera da solo.
-  telefono: tbc('numero di telefono principale / di reperibilità'),
+  telefono: '333 587 6113', // Facebook: Informazioni (cellulare) e tutti i post
 
   // true  = compare "Reperibili 24 ore su 24"
   // false = la frase non compare (restano gli orari della sede)
-  reperibilita24h: tbc('reperibilità 24 ore su 24: sì o no'),
+  reperibilita24h: true, // Facebook: "Servizio h24", "Operativi 24 ore su 24"
 
   // Numero WhatsApp (può essere uguale al telefono). Formato '333 1234567'.
-  whatsapp: tbc('numero WhatsApp'),
+  whatsapp: '333 587 6113', // è il cellulare dell'agenzia: confermare che sia attivo su WhatsApp (vedi daVerificare)
 
   email: tbc('indirizzo email'),
 
@@ -68,10 +71,11 @@ export const agenzia = {
 // ----------------------------------------------------------------------------
 export const sedi = [
   {
-    nome: tbc('nome della sede (es. Sede di Spoleto)'),
+    nome: 'Sede di Spoleto',
     // Indirizzo in parti: serve per il testo, la mappa, "Indicazioni stradali" e i dati per Google.
     // Esempio: indirizzo: { via: 'Via Esempio 12', cap: '06049', comune: 'Spoleto', provincia: 'PG' },
-    indirizzo: tbc('indirizzo della sede (via e numero, CAP, comune)'),
+    // Facebook: "Corso Flaminio, 132 · San Giacomo di Spoleto · 06049".
+    indirizzo: { via: 'Corso Flaminio 132', localita: 'San Giacomo', cap: '06049', comune: 'Spoleto', provincia: 'PG' },
     // Righe degli orari di apertura dell'ufficio.
     orari: tbc('orari di apertura (giorni e fasce orarie)'),
     // Esempio di orari confermati:
@@ -89,10 +93,11 @@ export const sedi = [
 // Casa funeraria o sala del commiato.
 //   null  = non c'è (il testo dei servizi parla di camera ardente a casa o in struttura)
 //   { nome, indirizzo, descrizione } = c'è
-export const casaFuneraria = tbc('casa funeraria o sala del commiato: c’è? nome e indirizzo');
+export const casaFuneraria = tbc('sala del commiato in sede: c’è già? (nelle foto Facebook si vede una sala) nome e orari di apertura');
 
 // Comuni e zone in cui lavora l'agenzia, es. ['Spoleto', 'Campello sul Clitunno', 'Castel Ritaldi', ...]
-export const zone = tbc('zone servite (Spoleto, Marsciano, comuni vicini?)');
+// Dagli hashtag dei post: #Spoleto #CastelRitaldi #campellosulClitunno #foligno (da confermare, vedi daVerificare).
+export const zone = ['Spoleto', 'Campello sul Clitunno', 'Castel Ritaldi', 'Foligno'];
 
 // ----------------------------------------------------------------------------
 //  Chi siamo
@@ -100,7 +105,9 @@ export const zone = tbc('zone servite (Spoleto, Marsciano, comuni vicini?)');
 export const chiSiamo = {
   // Storia breve: 2-3 frasi con anno di apertura e titolari.
   storia: [
-    tbc('storia breve: anno di apertura, chi ha fondato l’agenzia, legame con il territorio'),
+    'Abbiamo aperto la sede di Spoleto nel novembre 2026, in Corso Flaminio 132, a San Giacomo.',
+    'Potete venire da noi in sede oppure, a qualsiasi ora, veniamo noi da voi, a casa o in ospedale.',
+    tbc('chi guida l’agenzia ed esperienza nel settore (es. anni di lavoro, altre sedi: i post parlano di “agenzie funebri riunite”)'),
   ],
   // Come lavorano: testi scritti da dime, da rivedere con il cliente nel giro di modifiche.
   modo: [
@@ -137,30 +144,36 @@ export const chiSiamo = {
 // ----------------------------------------------------------------------------
 export const servizi = {
   // Diventa true quando l'agenzia ha riletto i testi dei servizi.
+  // Le voci con attivo: true sono quelle che l'agenzia elenca nei suoi post su Facebook.
   verificato: false,
   gruppi: [
     {
       titolo: 'Organizzazione',
       voci: [
         {
-          titolo: 'Organizzazione completa del funerale',
-          testo: 'Dalla prima telefonata alla sepoltura o alla cremazione, coordiniamo noi ogni passaggio.',
-          attivo: tbc('servizio: organizzazione completa del funerale'),
+          titolo: 'Servizio funebre completo',
+          testo: 'Dalla prima telefonata alla sepoltura o alla cremazione, organizziamo noi ogni passaggio.',
+          attivo: true, // "Servizio completo", "Organizzazione completa del rito"
         },
         {
-          titolo: 'Pratiche comunali, sanitarie e cimiteriali',
+          titolo: 'Pratiche amministrative',
           testo: 'Permessi, certificati e richieste al Comune, all’ASL e al cimitero.',
-          attivo: tbc('servizio: disbrigo pratiche'),
+          attivo: true, // "Trasporto funebre e pratiche amministrative"
         },
         {
-          titolo: 'Trasporti in Italia e all’estero',
-          testo: 'Trasferimento della salma da e verso qualsiasi comune italiano o paese estero, con i documenti necessari.',
-          attivo: tbc('servizio: trasporti in Italia e all’estero'),
+          titolo: 'Trasporto funebre',
+          testo: 'Trasferimento della persona con i nostri mezzi e con tutti i documenti necessari.',
+          attivo: true,
         },
         {
-          titolo: 'Riti religiosi e civili',
-          testo: 'Funzioni in chiesa, riti di altre confessioni o commiati civili, con lo stesso rispetto.',
-          attivo: tbc('servizio: riti religiosi, civili e di altre confessioni'),
+          titolo: 'Riti religiosi, laici e di altre confessioni',
+          testo: 'Funzioni in chiesa, cerimonie civili e riti di altre confessioni, curati con la stessa attenzione.',
+          attivo: true, // "servizi funebri laici o di altre confessioni religiose, con cerimonie civili"
+        },
+        {
+          titolo: 'Previdenza funeraria',
+          testo: 'Per chi vuole lasciare indicate in vita le proprie volontà. Ne parliamo con calma, su appuntamento.',
+          attivo: true, // post del 24 ottobre
         },
       ],
     },
@@ -168,10 +181,20 @@ export const servizi = {
       titolo: 'Cura e commiato',
       voci: [
         {
-          titolo: 'Camera ardente',
-          testo: 'Allestiamo la camera ardente a casa, in ospedale o nella struttura in cui si trova la persona.',
-          casaFunerariaTesto: 'Allestiamo la camera ardente a casa, in struttura o nella nostra casa funeraria.',
-          attivo: tbc('servizio: allestimento camera ardente'),
+          titolo: 'Allestimento della sala e camera ardente',
+          testo: 'Prepariamo la sala per l’ultimo saluto, a casa o nella struttura in cui si trova la persona.',
+          casaFunerariaTesto: 'Prepariamo la sala per l’ultimo saluto, a casa, in struttura o nella nostra sala del commiato.',
+          attivo: true, // "Allestimento della sala"
+        },
+        {
+          titolo: 'Musiche, letture e ricordi',
+          testo: 'Nella cerimonia trovano posto le musiche, le letture e i ricordi che raccontano la persona.',
+          attivo: true, // "Musiche, letture e ricordi personali"
+        },
+        {
+          titolo: 'Cofani, accessori e urne',
+          testo: 'Sfogliamo insieme i cataloghi e vi aiutiamo a scegliere, secondo le vostre esigenze e i vostri gusti.',
+          attivo: true, // post "Serata di accessori", foto di urne
         },
         {
           titolo: 'Vestizione e cura della salma',
@@ -179,19 +202,14 @@ export const servizi = {
           attivo: tbc('servizio: vestizione e cura della salma'),
         },
         {
-          titolo: 'Cofani e urne',
-          testo: 'Vi mostriamo cofani e urne con calma e vi aiutiamo a scegliere.',
-          attivo: tbc('servizio: cofani e urne'),
-        },
-        {
           titolo: 'Fiori e addobbi',
-          testo: 'Composizioni per la cerimonia, la camera ardente e il cimitero.',
+          testo: 'Composizioni per la cerimonia, la sala e il cimitero.',
           attivo: tbc('servizio: fiori e addobbi'),
         },
         {
-          titolo: 'Cremazione e ceneri',
-          testo: 'Seguiamo le autorizzazioni per la cremazione e vi aiutiamo a scegliere tra tumulazione, affido o dispersione delle ceneri.',
-          attivo: tbc('servizio: cremazione, affido e dispersione ceneri'),
+          titolo: 'Cremazione',
+          testo: 'Seguiamo le autorizzazioni e vi aiutiamo a scegliere tra tumulazione, affido o dispersione delle ceneri.',
+          attivo: true, // "Cremazioni complete"
         },
       ],
     },
@@ -199,19 +217,37 @@ export const servizi = {
       titolo: 'Ricordo',
       voci: [
         {
-          titolo: 'Manifesti, necrologi e ringraziamenti',
-          testo: 'Prepariamo i manifesti, i necrologi sui giornali e i biglietti di ringraziamento.',
+          titolo: 'Lapidi, marmi e scritte',
+          testo: 'Anche dopo il funerale: lapidi, marmi e scritte per la tomba.',
+          attivo: true, // "Lapidi - marmi - scritte"
+        },
+        {
+          titolo: 'Gioielli ricordo',
+          testo: 'Ciondoli e bracciali che custodiscono una piccola parte delle ceneri, da portare con sé.',
+          attivo: true, // foto di ciondoli e bracciali cinerari sulla pagina
+        },
+        {
+          titolo: 'Manifesti e ringraziamenti',
+          testo: 'Prepariamo i manifesti funebri e i biglietti di ringraziamento.',
           attivo: tbc('servizio: manifesti, necrologi e ringraziamenti'),
         },
         {
-          titolo: 'Lapidi ed esumazioni',
-          testo: 'Anche dopo il funerale: lapidi, fotoceramiche, esumazioni e traslazioni.',
-          attivo: tbc('servizio: lapidi, fotoceramiche, esumazioni e traslazioni'),
+          titolo: 'Animali da compagnia',
+          testo: 'Cremazione individuale, urne artigianali e recupero dell’animale a casa o dalla clinica veterinaria, 24 ore su 24.',
+          attivo: true, // post "Servizio cremazione pet" del 7 novembre
         },
       ],
     },
   ],
 };
+
+// Dati presi dai post ma da far confermare all'agenzia: compaiono già sul sito,
+// finiscono in DA-COMPLETARE.md e bloccano "node build.mjs --definitivo" finché la lista non è vuota.
+export const daVerificare = [
+  'WhatsApp: il sito usa il cellulare 333 587 6113. Confermare che sia attivo su WhatsApp.',
+  'Zone servite: Spoleto, Campello sul Clitunno, Castel Ritaldi e Foligno (dagli hashtag dei post). Confermare o correggere.',
+  'Indirizzo: i post scrivono "Corso Flaminio, 132" e una volta "Corso Flaminio, 132 156". Confermare il numero civico.',
+];
 
 // ----------------------------------------------------------------------------
 //  Cosa fare in caso di decesso

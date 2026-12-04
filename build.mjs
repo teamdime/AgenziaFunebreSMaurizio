@@ -10,6 +10,7 @@ import { fileURLToPath } from 'node:url';
 import * as data from './src/data.mjs';
 
 const { agenzia, sedi, casaFuneraria, zone, chiSiamo, servizi, guida, modulo, foto, moduli, pagine } = data;
+const daVerificare = data.daVerificare || [];
 
 const ROOT = dirname(fileURLToPath(import.meta.url));
 const OUT = join(ROOT, 'dist');
@@ -46,6 +47,7 @@ for (const [k, v] of Object.entries({ agenzia, sedi, casaFuneraria, zone, chiSia
 const verifiche = [];
 if (!guida.verificato) verifiche.push('Guida "Cosa fare in caso di decesso": testo da verificare con l’agenzia (regole e prassi locali). Poi in src/data.mjs: guida.verificato = true');
 if (!servizi.verificato) verifiche.push('Testi dei servizi da verificare con l’agenzia. Poi in src/data.mjs: servizi.verificato = true');
+for (const v of daVerificare) verifiche.push(`${v} Poi togliere la riga da daVerificare in src/data.mjs.`);
 
 // ------------------------------------------------------------------ indirizzi del sito
 // Dominio confermato > dominio di produzione Vercel > anteprima Vercel > nessuno (link relativi).
@@ -66,8 +68,8 @@ const waNumber = has(agenzia.whatsapp) ? intl(agenzia.whatsapp).replace('+', '')
 const WA_TEXT = `Buongiorno, vorrei parlare con ${agenzia.nome}.`;
 const waHref = (text = WA_TEXT) => `https://wa.me/${waNumber}?text=${encodeURIComponent(text)}`;
 const mailHref = has(agenzia.email) ? `mailto:${agenzia.email}` : '';
-const fmtAddr = (a) => (isTbc(a) ? T(a) : typeof a === 'string' ? esc(a) : `${esc(a.via)}, ${esc(a.cap)} ${esc(a.comune)}${a.provincia ? ` (${esc(a.provincia)})` : ''}`);
-const addrQuery = (a) => (typeof a === 'string' ? a : `${a.via}, ${a.cap} ${a.comune} ${a.provincia || ''}`.trim());
+const fmtAddr = (a) => (isTbc(a) ? T(a) : typeof a === 'string' ? esc(a) : `${esc(a.via)}, ${a.localita ? `${esc(a.localita)}, ` : ''}${esc(a.cap)} ${esc(a.comune)}${a.provincia ? ` (${esc(a.provincia)})` : ''}`);
+const addrQuery = (a) => (typeof a === 'string' ? a : `${a.via}, ${a.localita ? a.localita + ', ' : ''}${a.cap} ${a.comune} ${a.provincia || ''}`.trim());
 const mapsDir = (a) => `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${agenzia.nome}, ${addrQuery(a)}`)}`;
 const mapsEmbed = (a) => `https://www.google.com/maps?q=${encodeURIComponent(addrQuery(a))}&output=embed`;
 const reperibile = agenzia.reperibilita24h;
@@ -103,7 +105,9 @@ const crediti = () => {
 };
 
 // ------------------------------------------------------------------ pezzi comuni
-const wordmark = (tag = 'span') => `<${tag} class="wordmark"><span class="wm-1">${esc(agenzia.marchio.riga1)}</span><span class="wm-2">${esc(agenzia.marchio.riga2)}</span></${tag}>`;
+// Logo del cliente (dal profilo Facebook, vettorializzato): scritta nell'intestazione, logo intero nel piè di pagina.
+const wordmark = (tag = 'span') => `<${tag} class="wordmark"><img class="wm-logo" src="/assets/img/logo/san-maurizio-scritta.svg?v=${VERSION}" width="149" height="30" alt="${esc(agenzia.marchio.riga1)}"><span class="wm-2">${esc(agenzia.marchio.riga2)}</span></${tag}>`;
+const logoFull = () => `<img class="foot-logo" src="/assets/img/logo/san-maurizio.svg?v=${VERSION}" width="195" height="80" alt="${esc(agenzia.nome)}" loading="lazy">`;
 const availLine = () =>
   reperibile === true ? 'Reperibili 24 ore su 24' : isTbc(reperibile) ? T(reperibile) : '';
 
@@ -157,7 +161,7 @@ function footer() {
   <div class="wrap">
     <div class="foot-grid">
       <div class="foot-brand">
-        ${wordmark('p')}
+        ${logoFull()}
         <p class="foot-tag">Onoranze funebri a ${esc(agenzia.citta)}</p>
       </div>
       <div>
@@ -248,8 +252,9 @@ function secApertura() {
 <section class="hero" id="inizio" aria-labelledby="titolo" data-enter>
   <div class="wrap hero-grid split split-wide-left">
     <div class="hero-main">
+      <img class="hero-leaf" src="/assets/img/logo/ramo.svg?v=${VERSION}" width="72" height="24" alt="">
       <h1 id="titolo"><span class="h1-name">${esc(agenzia.nome)}</span> <span class="h1-place">Onoranze funebri a ${esc(agenzia.citta)}</span></h1>
-      <p class="hero-lead">Vi siamo accanto, dal primo momento.</p>
+      <p class="hero-lead">${esc(agenzia.motto || 'Vi siamo accanto, dal primo momento.')}</p>
       <div class="hero-phone">
         <a class="hero-number tnum" href="${tel}">${icon('phone', 'i hero-number-i')}<span>${T(agenzia.telefono)}</span></a>
         ${availLine() ? `<p class="hero-avail"><span class="dot" aria-hidden="true"></span>${availLine()}</p>` : ''}
@@ -399,7 +404,7 @@ function secDoveSiamo() {
       </div>`;
   };
   let cf = '';
-  if (isTbc(casaFuneraria)) cf = `<div class="cf"><h3 class="sub-h">Casa funeraria</h3><p>${T(casaFuneraria)}</p></div>`;
+  if (isTbc(casaFuneraria)) cf = `<div class="cf"><h3 class="sub-h">Sala del commiato</h3><p>${T(casaFuneraria)}</p></div>`;
   else if (casaFuneraria) cf = `<div class="cf"><h3 class="sub-h">${esc(casaFuneraria.nome || 'Casa funeraria')}</h3>${casaFuneraria.indirizzo ? `<p class="place-addr">${icon('pin')}<span>${fmtAddr(casaFuneraria.indirizzo)}</span></p>` : ''}${casaFuneraria.descrizione ? `<p>${esc(casaFuneraria.descrizione)}</p>` : ''}</div>`;
   const zoneHtml = isTbc(zone) ? `<p>${T(zone)}</p>` : `<ul class="zones" role="list">${zone.map((z) => `<li>${esc(z)}</li>`).join('')}</ul>`;
   return `
@@ -618,10 +623,12 @@ Stato: **${pending.length} dati da confermare**, **${verifiche.length} testi da 
 
 ## 1. Pagina Facebook e fonti
 
-- Pagina Facebook dell'agenzia (indicata dal titolare di dime): ${agenzia.facebook || '—'}
-  La pagina è visibile solo con accesso a Facebook e non è ancora indicizzata dai motori di ricerca: da lì non è stato possibile
-  leggere automaticamente telefono, indirizzo, servizi, foto o logo. Servono gli screenshot della sezione "Informazioni",
-  il logo / foto profilo in originale e le foto da usare (con permesso del cliente).
+- Pagina Facebook dell'agenzia: ${agenzia.facebook || '—'}
+  Dagli screenshot inviati da dime (4 dicembre 2026) sono stati presi: telefono, indirizzo, reperibilità 24 ore su 24,
+  servizi elencati nei post, zone (dagli hashtag), data di apertura della sede e logo (vettorializzato in \`assets/img/logo/\`).
+  I colori del sito vengono dal logo (oro e bronzo) su fondo avorio: il nero del profilo non si usa come sfondo (brief).
+- Prezzi ("servizio completo a partire da 2.500 €", "cremazioni complete 2.400 €"): **non** sono sul sito, come da brief.
+  Se il cliente li vuole, si decide nel giro di modifiche.
 - La pagina "San Maurizio" di **Marsciano** (facebook.com/agenziafunebre1, Via Giovanni XXIII 26 su Cylex) è una pagina diversa:
   nessun suo dato è usato nel sito.
 - [ ] Confermare che l'agenzia di Marsciano non c'entra (o se è la stessa società con una sede a Spoleto).
@@ -630,15 +637,17 @@ Stato: **${pending.length} dati da confermare**, **${verifiche.length} testi da 
 
 ${groups.map((g) => `### ${g}\n\n${pending.filter((p) => p.group === g).map((p) => `- [ ] ${p.label}`).join('\n')}`).join('\n\n') || 'Tutti i dati sono stati inseriti.'}
 
-## 3. Testi da far verificare all’agenzia
+## 3. Testi e dati da far verificare all’agenzia
 
 ${verifiche.map((v) => `- [ ] ${v}`).join('\n') || 'Tutti i testi sono stati verificati.'}
-- [ ] Testi "Chi siamo → Come lavoriamo" e frase di apertura ("Vi siamo accanto, dal primo momento."): da rivedere nel giro di modifiche.
+- [ ] Testi "Chi siamo" (storia e "Come lavoriamo"): da rivedere nel giro di modifiche. La frase di apertura ("${agenzia.motto}") viene da un post dell'agenzia.
 - [ ] Informativa privacy e pagina cookie: far rileggere al consulente del cliente.
 
 ## 4. Materiali da ricevere
 
-- [ ] Logo e colori esistenti. Se non c’è un logo resta il wordmark tipografico attuale (nessun simbolo).
+- [ ] Logo in originale (file vettoriale o PNG grande): quello del sito è ricavato dalla foto profilo. Confermare che va bene.
+- [ ] Le foto della pagina Facebook arrivate finora sono screenshot (bassa risoluzione, alcune con prezzi o scritte sopra): non sono usate.
+  Servono gli originali dal telefono del cliente: sede esterna con insegna, ufficio, sala, carro funebre (senza persone in lutto).
 - [ ] Foto (prima scelta: dal cliente, originali ad alta risoluzione): sede esterna con insegna, interni, sala del commiato o casa funeraria, mezzi, staff (con consenso scritto di ogni persona ritratta).
 - [ ] In alternativa: servizio foto dime (facoltativo nel preventivo, mezza giornata, solo luoghi, mezzi e dettagli).
 - [ ] Mai foto da Facebook, Google Maps o siti di altre agenzie senza permesso scritto; mai foto di funerali reali o di persone in lutto.

@@ -105,9 +105,20 @@ la licenza in `assets/img/LICENZE.md`. Per una foto con autore esterno aggiunger
 
 ## Pagina Facebook
 
-L'agenzia ha una pagina Facebook (link in `agenzia.facebook`, mostrato nei Contatti e nei dati strutturati).
-La pagina si apre solo con accesso a Facebook: telefono, indirizzo, servizi, logo e foto vanno presi da lì **a mano**
-(screenshot della sezione Informazioni, logo in originale) e inseriti in `src/data.mjs`. Vedi `DA-COMPLETARE.md`.
+I dati del sito vengono dalla pagina Facebook dell'agenzia (link in `agenzia.facebook`), letti dagli screenshot inviati
+da dime: telefono 333 587 6113, sede in Corso Flaminio 132 a San Giacomo di Spoleto, reperibilità 24 ore su 24, servizi
+elencati nei post, zone (dagli hashtag), apertura a novembre 2026, logo. I dati dedotti ma non scritti in chiaro
+(WhatsApp sullo stesso numero, zone, numero civico) sono in `daVerificare` in `src/data.mjs` e in `DA-COMPLETARE.md`.
+I prezzi pubblicati nei post non compaiono sul sito (brief). Le foto dei post non sono usate: sono screenshot a bassa
+risoluzione, alcune con prezzi o scritte sopra; servono gli originali.
+
+## Logo e colori
+
+Il logo del cliente (scritta "San Maurizio" e ramo d'olivo, oro su nero nella foto profilo) è vettorializzato in
+`assets/img/logo/`. Sul sito è in bronzo `#6E5120` sul fondo avorio del brief (niente sfondo nero). Palette in
+`assets/css/site.css`: avorio `#F7F4EE`, testo `#23211F`, pietra `#5E5A55`, oro `#B8892E` solo decorativo,
+bronzo `#6E5120` per pulsanti e link (6,7:1 sul fondo, bianco sopra 7,3:1). I segnaposto [DA CONFERMARE] sono azzurri,
+per non confondersi con l'oro. Favicon e `public/og.jpg` si rigenerano con `node scripts/genera-icone.mjs`.
 
 ## Moduli facoltativi (non attivati)
 

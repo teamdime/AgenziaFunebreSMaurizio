@@ -4,14 +4,16 @@
 > i dati vengono inseriti in `src/data.mjs`. Ogni voce qui sotto compare oggi sul sito
 > come segnaposto evidenziato **[DA CONFERMARE: …]**.
 
-Stato: **30 dati da confermare**, **2 testi da verificare**. Il sito non si fa indicizzare da Google finché l’elenco non è vuoto.
+Stato: **16 dati da confermare**, **5 testi da verificare**. Il sito non si fa indicizzare da Google finché l’elenco non è vuoto.
 
 ## 1. Pagina Facebook e fonti
 
-- Pagina Facebook dell'agenzia (indicata dal titolare di dime): https://www.facebook.com/p/Agenzia-Funebre-San-Maurizio-Spoleto-61595429399300/
-  La pagina è visibile solo con accesso a Facebook e non è ancora indicizzata dai motori di ricerca: da lì non è stato possibile
-  leggere automaticamente telefono, indirizzo, servizi, foto o logo. Servono gli screenshot della sezione "Informazioni",
-  il logo / foto profilo in originale e le foto da usare (con permesso del cliente).
+- Pagina Facebook dell'agenzia: https://www.facebook.com/p/Agenzia-Funebre-San-Maurizio-Spoleto-61595429399300/
+  Dagli screenshot inviati da dime (4 dicembre 2026) sono stati presi: telefono, indirizzo, reperibilità 24 ore su 24,
+  servizi elencati nei post, zone (dagli hashtag), data di apertura della sede e logo (vettorializzato in `assets/img/logo/`).
+  I colori del sito vengono dal logo (oro e bronzo) su fondo avorio: il nero del profilo non si usa come sfondo (brief).
+- Prezzi ("servizio completo a partire da 2.500 €", "cremazioni complete 2.400 €"): **non** sono sul sito, come da brief.
+  Se il cliente li vuole, si decide nel giro di modifiche.
 - La pagina "San Maurizio" di **Marsciano** (facebook.com/agenziafunebre1, Via Giovanni XXIII 26 su Cylex) è una pagina diversa:
   nessun suo dato è usato nel sito.
 - [ ] Confermare che l'agenzia di Marsciano non c'entra (o se è la stessa società con una sede a Spoleto).
@@ -21,9 +23,6 @@ Stato: **30 dati da confermare**, **2 testi da verificare**. Il sito non si fa i
 ### Agenzia e contatti
 
 - [ ] dominio del sito (es. sanmauriziofunebre.it, da registrare a nome del cliente)
-- [ ] numero di telefono principale / di reperibilità
-- [ ] reperibilità 24 ore su 24: sì o no
-- [ ] numero WhatsApp
 - [ ] indirizzo email
 
 ### Dati legali (obbligatori nel piè di pagina)
@@ -35,15 +34,12 @@ Stato: **30 dati da confermare**, **2 testi da verificare**. Il sito non si fa i
 
 ### Sede, orari e zone
 
-- [ ] nome della sede (es. Sede di Spoleto)
-- [ ] indirizzo della sede (via e numero, CAP, comune)
 - [ ] orari di apertura (giorni e fasce orarie)
-- [ ] casa funeraria o sala del commiato: c’è? nome e indirizzo
-- [ ] zone servite (Spoleto, Marsciano, comuni vicini?)
+- [ ] sala del commiato in sede: c’è già? (nelle foto Facebook si vede una sala) nome e orari di apertura
 
 ### Chi siamo e persone
 
-- [ ] storia breve: anno di apertura, chi ha fondato l’agenzia, legame con il territorio
+- [ ] chi guida l’agenzia ed esperienza nel settore (es. anni di lavoro, altre sedi: i post parlano di “agenzie funebri riunite”)
 - [ ] nome e cognome del titolare
 - [ ] ruolo del titolare
 - [ ] nome e cognome di un collaboratore (aggiungere o togliere persone)
@@ -51,28 +47,25 @@ Stato: **30 dati da confermare**, **2 testi da verificare**. Il sito non si fa i
 
 ### Servizi realmente offerti (spuntare)
 
-- [ ] servizio: organizzazione completa del funerale
-- [ ] servizio: disbrigo pratiche
-- [ ] servizio: trasporti in Italia e all’estero
-- [ ] servizio: riti religiosi, civili e di altre confessioni
-- [ ] servizio: allestimento camera ardente
 - [ ] servizio: vestizione e cura della salma
-- [ ] servizio: cofani e urne
 - [ ] servizio: fiori e addobbi
-- [ ] servizio: cremazione, affido e dispersione ceneri
 - [ ] servizio: manifesti, necrologi e ringraziamenti
-- [ ] servizio: lapidi, fotoceramiche, esumazioni e traslazioni
 
-## 3. Testi da far verificare all’agenzia
+## 3. Testi e dati da far verificare all’agenzia
 
 - [ ] Guida "Cosa fare in caso di decesso": testo da verificare con l’agenzia (regole e prassi locali). Poi in src/data.mjs: guida.verificato = true
 - [ ] Testi dei servizi da verificare con l’agenzia. Poi in src/data.mjs: servizi.verificato = true
-- [ ] Testi "Chi siamo → Come lavoriamo" e frase di apertura ("Vi siamo accanto, dal primo momento."): da rivedere nel giro di modifiche.
+- [ ] WhatsApp: il sito usa il cellulare 333 587 6113. Confermare che sia attivo su WhatsApp. Poi togliere la riga da daVerificare in src/data.mjs.
+- [ ] Zone servite: Spoleto, Campello sul Clitunno, Castel Ritaldi e Foligno (dagli hashtag dei post). Confermare o correggere. Poi togliere la riga da daVerificare in src/data.mjs.
+- [ ] Indirizzo: i post scrivono "Corso Flaminio, 132" e una volta "Corso Flaminio, 132 156". Confermare il numero civico. Poi togliere la riga da daVerificare in src/data.mjs.
+- [ ] Testi "Chi siamo" (storia e "Come lavoriamo"): da rivedere nel giro di modifiche. La frase di apertura ("Un ultimo saluto, secondo i vostri desideri.") viene da un post dell'agenzia.
 - [ ] Informativa privacy e pagina cookie: far rileggere al consulente del cliente.
 
 ## 4. Materiali da ricevere
 
-- [ ] Logo e colori esistenti. Se non c’è un logo resta il wordmark tipografico attuale (nessun simbolo).
+- [ ] Logo in originale (file vettoriale o PNG grande): quello del sito è ricavato dalla foto profilo. Confermare che va bene.
+- [ ] Le foto della pagina Facebook arrivate finora sono screenshot (bassa risoluzione, alcune con prezzi o scritte sopra): non sono usate.
+  Servono gli originali dal telefono del cliente: sede esterna con insegna, ufficio, sala, carro funebre (senza persone in lutto).
 - [ ] Foto (prima scelta: dal cliente, originali ad alta risoluzione): sede esterna con insegna, interni, sala del commiato o casa funeraria, mezzi, staff (con consenso scritto di ogni persona ritratta).
 - [ ] In alternativa: servizio foto dime (facoltativo nel preventivo, mezza giornata, solo luoghi, mezzi e dettagli).
 - [ ] Mai foto da Facebook, Google Maps o siti di altre agenzie senza permesso scritto; mai foto di funerali reali o di persone in lutto.
